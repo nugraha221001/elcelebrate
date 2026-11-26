@@ -68,6 +68,7 @@ celebrateloop/
 │   ├── favicon.svg                             # Scalable vector heart-loop favicon
 │   ├── favicon.png                             # Fallback raster PNG favicon (32x32)
 │   ├── logo-icon.png                           # Brand logo icon graphic
+│   ├── templates/<templateId>/                 # Optional drop-in custom artwork assets (backdrop/corner/wreath WebP/SVG; omitted by default)
 │   └── audio/                                  # Bundled royalty-free audio tracks (Opus format, 48kHz, optimized)
 │       ├── .gitkeep                            # Git directory preservation marker
 │       ├── README.md                           # Audio track attribution and compression documentation
@@ -100,7 +101,7 @@ celebrateloop/
 │   ├── lib/                                    # Shared business logic, utilities, client wrappers, and constants
 │   │   ├── audio-tracks.ts                     # Bundled Opus audio metadata catalog and playback helpers
 │   │   ├── cleanup-expired.ts                  # Automated garbage collection for expired cards and orphaned R2 objects
-│   │   ├── corner-ornaments.ts                 # Algorithmic SVG corner ornament generators for greeting card frames
+│   │   ├── corner-ornaments.ts                 # Algorithmic SVG corner ornament generators (14 motifs incl. dual-layer cultural sway)
 │   │   ├── image-compress.ts                   # Client-side image compression wrapper (WebP, ≤200KB, max 1280px)
 │   │   ├── pricing.ts                          # 6 official duration tiers (3, 7, 14, 30, 45, 60 days) and pricing logic
 │   │   ├── qris.ts                             # Bank Indonesia EMVCo standard dynamic QRIS generator with CRC16
@@ -110,7 +111,9 @@ celebrateloop/
 │   │   ├── supabase.ts                         # Edge/SSR Supabase server client, admin client, and cookie parsers
 │   │   ├── supabase-browser.ts                 # Browser singleton Supabase client with auth state synchronization
 │   │   ├── synth-audio.ts                      # Procedural Web Audio API sound synthesis (piano, bells, ambient chords)
-│   │   └── types.ts                            # Universal TypeScript types, database interfaces, and RBAC guards
+│   │   ├── types.ts                            # Universal TypeScript types, database interfaces, and RBAC guards
+│   │   ├── wedding-formatters.ts               # Pure wedding display prefix normalizers & Google Calendar URL builder
+│   │   └── wedding-templates.ts                # Nusantara Template Registry (6 presets), backdrop patterns, dividers & artwork slots
 │   │
 │   ├── components/                             # Reusable Astro UI and structural components
 │   │   ├── layout/
@@ -123,7 +126,7 @@ celebrateloop/
 │   │       ├── Badge.astro                     # Color-coded pill badge component for statuses and categories
 │   │       ├── Button.astro                    # Multi-variant button component (primary, secondary, danger, ghost)
 │   │       ├── Card.astro                      # Glassmorphic container card with subtle borders and glow effects
-│   │       ├── CornerOrnaments.astro           # SVG corner embellishments for cards (classic, floral, modern, royal)
+│   │       ├── CornerOrnaments.astro           # Hybrid procedural SVG / custom image 4-corner overlays with optional coprime sway
 │   │       ├── Input.astro                     # Accessible text input, textarea, and select form field component
 │   │       ├── Modal.astro                     # Accessible modal dialog with scroll-safe inner panel and backdrop
 │   │       └── Toast.astro                     # Lightweight client toast notification dispatcher and DOM container
@@ -930,6 +933,10 @@ Every API endpoint is an Astro Server Route exporting an `APIRoute` handler (`GE
   - `@import "tailwindcss";`: Imports Tailwind v4 engine.
   - `@theme`: Custom design tokens, including color palettes (`rose`, `gold`, `emerald`, `indigo`, `purple`, `amber`), glassmorphic background utilities, and custom font definitions (`font-playfair`, `font-inter`, `font-caveat`).
   - `@keyframes` & animations: Smooth floating particle animations, confetti flutter, shimmering borders, and pulse glow effects.
+  - **Nusantara Template Registry & Motion Utilities**:
+    * `@keyframes elcCornerSway` (`6s`), `elcCornerSwayAlt` (`7s`), `elcWaveDrift`, `elcMedallionPulse`, and `elcVinylSpin` (`10s linear infinite`).
+    * Motion and layout classes: `.elc-corner-sway`, `.elc-corner-sway-alt`, `[data-sway="true"] .elc-ornament-layer-primary`, `[data-sway="true"] .elc-ornament-layer-secondary`, `.elc-wave-layer-1`, `.elc-wave-layer-2`, `.elc-wave-layer-3`, `.elc-medallion-pulse`, `.elc-vinyl-spin`, `.music-disc.elc-vinyl-enabled`, `.tpl-backdrop-fixed`, `.tpl-cover-blur`, portrait framing utilities (`.tpl-frame-arch-dome`, `.tpl-frame-arch-flat`, `.tpl-frame-medallion`), and frosted card surfaces (`.tpl-card-arch-maroon-veil`, `.tpl-card-parchment-rose`, `.tpl-card-emerald-frosted` with `backdrop-filter: blur(12px)` and `background-image: none !important`).
+    * Scoped `[data-template="..."]` CSS custom properties (`keraton-royal-maroon`, `melati-rose-garden`, `sunda-siger-ivory`, `kubah-zamrud-islami`, `minang-songket-emas`), the 60fps mobile guard `[data-template]:not([data-template="atelier-velvet"]) .wedding-reveal.reveal-blur-card { filter: none !important; }`, and `@media (prefers-reduced-motion: reduce)` animation disables.
 
 ---
 
@@ -941,7 +948,10 @@ Every API endpoint is an Astro Server Route exporting an `APIRoute` handler (`GE
   - `UserRole`: `'user' | 'admin' | 'super_admin'`.
   - `PaymentStatus`: `'unpaid' | 'paid' | 'admin_free' | 'expired'`.
   - `CardCategory`: `'wedding' | 'birthday' | 'anniversary' | 'graduation' | 'invitation' | 'love' | 'greetings'`.
-  - `ThemeConfig`: Interface defining primary colors, fonts, ornament styles, ambient particles, music selection, and cover layouts.
+  - `WeddingTemplateId`: `'atelier-velvet' | 'keraton-royal-maroon' | 'melati-rose-garden' | 'sunda-siger-ivory' | 'kubah-zamrud-islami' | 'minang-songket-emas'`.
+  - `CornerOrnamentType`: 14 corner motif identifiers (`'none' | 'botanical' | 'keraton' | 'melati' | 'pucukrebung' | 'artdeco' | 'baroque' | 'diamond-frame' | 'celestial' | 'gunungan' | 'mandala' | 'batik-floral' | 'songket' | 'arabesque'`).
+  - `ThemeConfig`: Interface defining primary colors, fonts, ornament styles, ambient particles, music selection, cover layouts, and optional `templateId?: WeddingTemplateId`.
+  - `WeddingData`, `WeddingEventDetail`, `WeddingDigitalEnvelope`: Structured wedding invitation schema stored inside `ThemeConfig.weddingData`.
   - `Profile`: User entity matching `public.profiles`.
   - `Card`: Greeting card entity matching `public.cards` with payment and expiration timestamps.
   - `Transaction`: QRIS transaction record matching `public.transactions`.
@@ -1015,9 +1025,11 @@ Every API endpoint is an Astro Server Route exporting an `APIRoute` handler (`GE
   - Renders chord progressions, acoustic music boxes, and chime melodies purely through procedural oscillators (`triangle`, `sine`) and biquad lowpass filtering, operating with zero external network audio assets.
 
 #### `src/lib/corner-ornaments.ts`
-- **Purpose**: Algorithmic vector corner embellishments.
-- **Exported Function**:
-  - `renderCornerOrnament(style, position)`: Returns inline SVG markup for 4 ornate frame styles: `classic`, `floral`, `modern`, and `royal`.
+- **Purpose**: Algorithmic vector corner embellishments across 14 cultural and luxury motifs.
+- **Exported Constants & Functions**:
+  - `CORNER_ORNAMENTS`: Catalog of all 14 motifs (`none`, `botanical`, `keraton`, `melati`, `pucukrebung`, `artdeco`, `baroque`, `diamond-frame`, `celestial`, `gunungan`, `mandala`, `batik-floral`, `songket`, `arabesque`) via `CornerOrnamentOption`.
+  - `getCornerOrnamentSvgContent(motif)`: Returns canonical top-left (`0 0 120 120`) inner SVG markup; wraps `gunungan`, `batik-floral`, `songket`, and `arabesque` paths in `<g class="elc-ornament-layer-primary">` and `<g class="elc-ornament-layer-secondary">` for dual-layer coprime wind sway.
+  - `renderCornerOrnamentsHtml(motif, primaryColor, secondaryColor, isPreview)`: Renders complete 4-corner SVG overlay markup with gradient defs and quad-corner mirroring transforms.
 
 #### `src/lib/slug.ts`
 - **Purpose**: Generates human-friendly, collision-resistant URL slugs.
@@ -1033,7 +1045,25 @@ Every API endpoint is an Astro Server Route exporting an `APIRoute` handler (`GE
 
 #### `src/lib/showcase-wedding.ts`
 - **Purpose**: Landing page interactive demo mock dataset.
-- **Contents**: Full `Card` entity populated with high-quality wedding details, sample photos, romantic message, and simulated guest wishes for the homepage live demo.
+- **Contents**: Full `Card` entity populated with high-quality wedding details, sample photos, romantic message, simulated guest wishes, and `formatGoogleCalendarUrl()` backed by `wedding-formatters.ts`.
+
+#### `src/lib/wedding-formatters.ts`
+- **Purpose**: Pure wedding display normalization and Google Calendar deep-link generation without DOM/runtime dependencies.
+- **Exported Functions & Types**:
+  - `formatParentLabel(role: 'bride' | 'groom', raw?)`: Deduplicates repeated `Putri dari` / `Putra dari` prefixes and prepends the canonical label once.
+  - `formatAccountHolder(raw?)`: Deduplicates repeated `a.n.` / `a/n` prefixes and prepends `a.n. ` once.
+  - `buildGoogleCalendarUrl(input: GoogleCalendarUrlInput)`: Validates dates via `Date.UTC`, computes start/end timestamps or all-day spans, and emits an IANA `ctz` timezone (`Asia/Makassar`, `Asia/Jayapura`, or `Asia/Jakarta`).
+- **Consumers**: `src/lib/showcase-wedding.ts`, `src/pages/dashboard/create.astro`, and `src/pages/c/[slug].astro`.
+
+#### `src/lib/wedding-templates.ts`
+- **Purpose**: Centralized additive Nusantara Template Registry and SVG pattern/divider helpers.
+- **Exported Types, Constants & Functions**:
+  - `WeddingTemplateSpec`, `WeddingTemplateAssets`, `TemplateFrameShape`, `TemplateCardVariant`, `TemplateDividerStyle`, `TemplatePatternStyle`.
+  - `WEDDING_TEMPLATES` & `WEDDING_TEMPLATE_LIST`: 6 curated presets (`atelier-velvet` default plus 5 Nusantara heritage themes).
+  - `getWeddingTemplate(templateId?)`: Safe resolver falling back to `'atelier-velvet'` for unset or legacy cards.
+  - `getTemplateBackdropSvgDataUri(patternStyle, strokeColor)`: Generates repeat SVG data-URI wallpapers (`kawung`, `floral-weave`, `arabesque`, `songket`).
+  - `getTemplateReadableHeadingColor(primaryColor, secondaryColor)`: Switches dark jewel primaries (luminance `< 0.16`) to high-contrast `secondaryColor` headings on dark canvases.
+  - `renderTemplateDividerHtml(dividerStyle, primaryColor, secondaryColor, compact?)`: Generates `pointer-events-none` decorative SVG section dividers (`wave-drift` triple-layer wave or `gunungan-crest`).
 
 ---
 
@@ -1064,8 +1094,8 @@ Every API endpoint is an Astro Server Route exporting an `APIRoute` handler (`GE
 - **Script Logic**: Canvas-based particle animation engine. Dynamically renders 30–50 physics-based floating particles with random trajectories, rotation, scale, and opacity fading.
 
 #### `src/components/ui/CornerOrnaments.astro`
-- **Props**: `style: 'classic' | 'floral' | 'modern' | 'royal'`, `color`.
-- **Renders**: Positioned decorative SVG vectors on top-left, top-right, bottom-left, and bottom-right corners of greeting card containers.
+- **Props**: `ornament?: CornerOrnamentType | string`, `primaryColor?: string`, `secondaryColor?: string`, `sway?: boolean`, `customCornerPrimaryUrl?: string`, `customCornerSecondaryUrl?: string`.
+- **Renders**: Hybrid 4-corner overlays with `pointer-events-none` and `aria-hidden="true"`. Renders dual-layer custom raster/vector `<img>` assets (`loading="lazy" decoding="async"`, `.elc-corner-sway` / `.elc-corner-sway-alt`) when `customCornerPrimaryUrl` is configured, or falls back to procedural inline SVGs from `getCornerOrnamentSvgContent()` inside CSS-mirrored outer corner containers when `sway={true}` (`data-sway="true"`) and legacy static corner `<svg>` transforms when `sway={false}`.
 
 #### `src/components/ui/Button.astro`, `Card.astro`, `Input.astro`, `Badge.astro`, `Toast.astro`
 - Standardized atomic UI components adhering strictly to Tailwind v4 theme classes, accessible ARIA attributes, and cohesive glassmorphic styling.
@@ -1111,11 +1141,11 @@ Every API endpoint is an Astro Server Route exporting an `APIRoute` handler (`GE
 #### `src/pages/dashboard/create.astro` (Creation Studio)
 - **Architecture**: 5-step wizard with split-pane live preview:
   - **Step 1: Kategori & Acara**: Select category and enter recipient/sender names and event date.
-  - **Step 2: Desain & Tema**: Choose primary color theme, font typography, and corner ornament style.
+  - **Step 2: Desain & Tema**: Includes the 6-preset **Preset Nusantara** gallery (`#nusantara-template-panel`, rendering `WEDDING_TEMPLATE_LIST` via `[data-template-id]`), alongside custom color palettes, typography, background patterns, and all 14 `CORNER_ORNAMENTS` motifs. Selecting a preset sets `state.themeConfig.templateId` and hydrates default colors, font, ornament, `ambientEffect`, and wedding `unboxingStyle` while keeping manual overrides editable afterward.
   - **Step 3: Pesan & Foto**: Compose personalized message and upload photos (compressed client-side and uploaded directly to R2 via presigned URLs).
   - **Step 4: Musik & Efek**: Select background music track and ambient particle animation.
   - **Step 5: Durasi & Terbitkan**: Select rental duration (3, 7, 14, 30, 45, or 60 days) and view price summary.
-- **Live Preview Synchronization**: Client-side reactive script binds all form input events to update the real-time card preview iframe/container instantaneously.
+- **Live Preview & Edit Hydration**: `buildPreviewHTML()` and `applyPreviewToScreen()` sync `screen.dataset.template`, `state.themeConfig.backgroundColor`, template backdrop patterns, portrait framing, frosted cards, and `wedding-formatters.ts` outputs (`formatParentLabel`, `formatAccountHolder`, `buildGoogleCalendarUrl`); `updatePreviewCornerFrames()` sets `dataset.sway`; and `checkAndLoadEditMode()` restores saved `templateId` values via `getWeddingTemplate()`.
 
 #### `src/pages/dashboard/profile.astro`
 - **SSR Logic**: Loads profile details and role.
@@ -1125,12 +1155,12 @@ Every API endpoint is an Astro Server Route exporting an `APIRoute` handler (`GE
   3. Danger Zone: Complete account deletion with confirmation modal.
 
 #### `src/pages/c/[slug].astro` (Public Greeting Card Viewer)
-- **SSR Logic**: Queries card by slug via `public.cards`. Validates active or grace period status.
+- **SSR Logic**: Queries card by slug via `public.cards`. Validates active or grace period status. Resolves active Nusantara preset via `getWeddingTemplate(demoTemplateParam || theme.templateId)` (where `?template=` preview overrides apply exclusively to `demo-wedding`), normalizes parent/account labels with `formatParentLabel()` / `formatAccountHolder()`, and builds schedule CTAs with `buildGoogleCalendarUrl()`.
 - **Interactive Experience**:
-  1. Virtual envelope with animated wax seal. Clicking opens the envelope with 3D folding animations.
-  2. Audio controller: Automatically initiates background Opus track or synth audio upon envelope open (respects user interaction audio policies). Includes floating mute/play toggle.
-  3. Interactive photo gallery with lightview modal.
-  4. RSVP and Guestbook section allowing guests to post congratulations and attendance status (`Hadir`, `Tidak Hadir`, `Ragu-ragu`) updating the wish list in real time.
+  1. Virtual envelope / gate cover with animated wax seal, gate split, or curtain lift (`coverBlurPx > 0` templates render an optional `.tpl-cover-blur` photo backdrop scrim).
+  2. Audio controller (`#audio-toggle` with `.elc-vinyl-enabled` spinning disc): Automatically initiates background Opus track or synth audio upon envelope open (respects user interaction audio policies) with floating mute/play toggle.
+  3. Template styling layer: Scopes `data-template`, `.tpl-backdrop-fixed` pattern overlay, cultural portrait frames (`tpl-frame-arch-dome`, `tpl-frame-arch-flat`, `tpl-frame-medallion`, plus optional `wreathOverlayUrl`), frosted surfaces (`tpl-card-arch-maroon-veil`, `tpl-card-parchment-rose`, `tpl-card-emerald-frosted`), `renderTemplateDividerHtml()`, `getTemplateReadableHeadingColor()`, and swaying/hybrid `CornerOrnaments`.
+  4. Interactive photo gallery with lightview modal, countdown timer, and RSVP/Guestbook wish submission (`Hadir`, `Tidak Hadir`, `Ragu-ragu`) updating in real time.
 
 ---
 
@@ -1281,3 +1311,65 @@ This section records the fixes applied during the full `src/` audit. No database
 
 ### 10.7 Verified-Preserved Behaviour
 Auth flows (`/signin` without Magic Link, `/signup` to `/signin?verified=1`, `/reset-password` recovery), 3-tier RBAC with the immortal root owner, the 6-tier pricing engine (`src/lib/pricing.ts`), QRIS flow and scrollable modal, 48-hour grace period, CSV wishes export, the 7 category flows, `demo-wedding` showcase, client-side WebP compression, custom audio upload, and R2 garbage collection were not modified.
+
+---
+
+## 11. Wedding Formatters & Nusantara Template Registry (Additive Architecture)
+
+### 11.1 Wedding Formatters & Calendar Normalization (`src/lib/wedding-formatters.ts`)
+Pure formatting and URL helpers eliminate duplicated display prefixes and broken Google Calendar links across previews, the studio, and public cards:
+
+1. **`formatParentLabel(role: 'bride' | 'groom', raw?: string | null): string`**:
+   - Strips one or more leading `Putri dari` / `Putra dari` prefixes (case-insensitive, optional colon) and prepends the canonical prefix (`Putri dari` for bride, `Putra dari` for groom) once. Returns `''` when empty.
+2. **`formatAccountHolder(raw?: string | null): string`**:
+   - Strips one or more leading `a.n.` / `a/n` prefixes (case-insensitive, optional colon) and prepends `a.n. ` once. Returns `''` when empty.
+3. **`buildGoogleCalendarUrl({ title, date, timeRange, location, details }: GoogleCalendarUrlInput): string`**:
+   - Validates calendar dates in UTC via `Date.UTC(...)` (accepting `YYYY-MM-DD`, `YYYY/MM/DD`, `YYYYMMDD`, or parseable date strings; returns `'#'` when invalid).
+   - Extracts valid `HH:MM` / `HH.MM` tokens (`00:00`–`23:59`): emits an all-day `YYYYMMDD/YYYYMMDD+1` span when no time is present, defaults end time to `+120` minutes when only start time is given, and increments `endDate` by `+1` day if `endMinutes < startMinutes`.
+   - Resolves Indonesian timezones cleanly into the `ctz` query parameter (`WITA` checked before `WIT` $\to$ `Asia/Makassar`; `WIT` $\to$ `Asia/Jayapura`; default / `WIB` $\to$ `Asia/Jakarta`) without injecting timezone text inside `dates`.
+- **Consumers**: `src/lib/showcase-wedding.ts` (`formatGoogleCalendarUrl`), `src/pages/dashboard/create.astro` (Live Preview & Calendar CTAs), and `src/pages/c/[slug].astro` (Akad, Resepsi, Unduh Mantu, and event invitation CTAs).
+
+---
+
+### 11.2 Nusantara Template Registry (`src/lib/wedding-templates.ts`)
+Introduces 6 additive wedding/cultural invitation presets (`WeddingTemplateId`) resolved through `getWeddingTemplate(templateId?)` without changing database columns, editable `ThemeConfig.weddingData` fields, or API payloads:
+
+| Template ID | Display Name (`badge`) | Swatches | Defaults (`ornament` / `ambient` / `unbox` / `font`) | `frameShape` | `cardVariant` | `dividerStyle` | `patternStyle` | `coverBlurPx` | `swayOrnaments` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `atelier-velvet` | Signature Atelier (`Default`) | `#181522`, `#f5c563`, `#e07a93` | `botanical` / `golden-sparkles` / `gate-split` / `sans` | `classic-rounded` | `glass-dark` | `filigree` | `none` | `0` | `false` |
+| `keraton-royal-maroon` | Keraton Royal Maroon (`Adat Jawa`) | `#420c24`, `#e7d39f`, `#1c050f` | `gunungan` / `keraton-glow` / `gate-split` / `serif` | `arch-dome` | `arch-maroon-veil` | `gunungan-crest` | `kawung` | `0` | `true` |
+| `melati-rose-garden` | Melati Rose Garden (`Floral`) | `#a5495c`, `#d4af37`, `#231016` | `batik-floral` / `jasmine` / `curtain-lift` / `serif` | `medallion-ring` | `parchment-rose` | `wave-drift` | `floral-weave` | `18` | `true` |
+| `sunda-siger-ivory` | Sunda Siger Ivory (`Adat Sunda`) | `#8c6239`, `#e6c88a`, `#1f1710` | `batik-floral` / `beras-kuning` / `curtain-lift` / `serif` | `arch-flat` | `parchment-rose` | `gunungan-crest` | `floral-weave` | `18` | `true` |
+| `kubah-zamrud-islami` | Kubah Zamrud (`Islami`) | `#0b3b2d`, `#d4af37`, `#061e17` | `arabesque` / `starlight` / `gate-split` / `serif` | `arch-flat` | `emerald-frosted` | `gunungan-crest` | `arabesque` | `0` | `true` |
+| `minang-songket-emas` | Songket Gadang (`Adat Minang`) | `#7a161e`, `#f0c27b`, `#210609` | `songket` / `golden-sparkles` / `gate-split` / `serif` | `arch-dome` | `arch-maroon-veil` | `wave-drift` | `songket` | `0` | `true` |
+
+#### Key Architectural Behaviors
+- **Zero-Migration Persistence**: `theme_config.templateId?: WeddingTemplateId` is stored inside the existing PostgreSQL `JSONB` `theme_config` column. Cards saved without `templateId` resolve safely to `'atelier-velvet'`, preserving 100% of legacy card layouts and studio inputs.
+- **Heading Luminance Guard**: `getTemplateReadableHeadingColor(primaryColor, secondaryColor)` switches headings to `secondaryColor` when the computed relative luminance of `primaryColor` is `< 0.16`, keeping dark jewel primaries (`keraton-royal-maroon`, `kubah-zamrud-islami`, `minang-songket-emas`) legible against dark backgrounds.
+- **Cover & Viewer Integration (`src/pages/c/[slug].astro`)**: Supports `?template=<id>` preview overrides exclusively on `/c/demo-wedding` (`isDemoWedding`), renders `.tpl-cover-blur` scrims when `coverBlurPx > 0`, applies `.tpl-backdrop-fixed`, frosted surface variants (`.tpl-card-arch-maroon-veil`, `.tpl-card-parchment-rose`, `.tpl-card-emerald-frosted` with `background-image: none !important`), `renderTemplateDividerHtml()`, and `.elc-vinyl-enabled` disc rotation.
+
+---
+
+### 11.3 Hybrid Custom Graphic Asset Contract (`public/templates/<templateId>/`)
+`WeddingTemplateSpec` supports an optional `assets?: WeddingTemplateAssets` block so custom designer artwork stored under `public/templates/<templateId>/` can override or layer over procedural SVGs without touching component logic:
+
+```typescript
+export interface WeddingTemplateAssets {
+  backdropUrl?: string;        // Rendered in .tpl-backdrop-fixed (280px repeat tile, opacity 0.14)
+  cornerPrimaryUrl?: string;   // CornerOrnaments primary layer (lazy <img>, 6s .elc-corner-sway)
+  cornerSecondaryUrl?: string; // CornerOrnaments secondary layer (lazy <img>, 7s .elc-corner-sway-alt)
+  wreathOverlayUrl?: string;   // Couple portrait overlay inside bride & groom frames
+}
+```
+
+#### Contract Rules & Fallback Guarantees
+1. **Default Zero-404 SVG Mode**: `assets` is intentionally omitted (`undefined`) on all presets in `WEDDING_TEMPLATES` by default. When unset, `CornerOrnaments.astro`, `getTemplateBackdropSvgDataUri()`, and `renderTemplateDividerHtml()` render inline procedural SVGs cleanly without requiring files in `public/templates/`.
+2. **Non-Blocking Overlays**: Every backdrop tile, corner frame (`CornerOrnaments.astro`), section divider, and `wreathOverlayUrl` image enforces `pointer-events-none` and `aria-hidden="true"` so clickable CTAs (`Buka Undangan`, RSVP, maps, calendar links) are never intercepted.
+3. **Orientation & Motion Discipline**: Custom `cornerPrimaryUrl` / `cornerSecondaryUrl` assets are authored for the canonical top-left corner (`0, 0` origin); `CornerOrnaments.astro` mirrors TR/BL/BR corners via CSS outer wrapper transforms (`scaleX(-1)`, `scaleY(-1)`, `scale(-1, -1)`), loads custom images with `loading="lazy" decoding="async"`, and pauses coprime `6s`/`7s` sway under `@media (prefers-reduced-motion: reduce)`.
+4. **Recommended Designer Formats**: Transparent WebP (`<= 80 KB` for corners/wreaths, `<= 120 KB` seamless repeat tile for backdrops) or optimized inline-clean SVG placed at `public/templates/<templateId>/...`.
+
+---
+
+### 11.4 Verified-Preserved Guardrails
+- **Security & Core Flows Untouched**: Auth (`/signin`, `/signup`, `/reset-password`), 3-tier RBAC (`ROOT_OWNER_EMAIL` immutable safeguard), 6-tier QRIS pricing (`src/lib/pricing.ts`), 48-hour grace period, RFC 4180 CSV wishes export, R2 presigned uploads, and automated expired-card cleanup (`src/lib/cleanup-expired.ts`) remain unchanged.
+- **Tailwind CSS v4 & Performance Discipline**: Preserves `bg-linear-to-*` and `shrink-0` conventions, zero `border-*` + `divide-*` conflicts, zero `console.log`/`console.debug` in `src/`, Zero Native Emoji Policy in `src/pages/index.astro` and `src/pages/dashboard/index.astro`, and the 60fps mobile scroll-reveal rule (`[data-template]:not([data-template="atelier-velvet"]) .wedding-reveal.reveal-blur-card { filter: none !important; }`).
