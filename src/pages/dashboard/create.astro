@@ -2283,6 +2283,7 @@ const EXTENDED_SWATCHES = [
   import { CATEGORY_DEFAULTS, RECOMMENDED_TRACKS, AUDIO_TRACKS, LEGACY_TRACK_MAP } from '../../lib/audio-tracks';
   import { getCornerOrnamentSvgContent } from '../../lib/corner-ornaments';
   import { CATEGORY_UNBOXING_OPTIONS, resolveUnboxingStyle, type CardCategory } from '../../lib/types';
+  import { formatParentLabel, formatAccountHolder, buildGoogleCalendarUrl } from '../../lib/wedding-formatters';
 
   function triggerBirthdayCelebration(originX = 0.5, originY = 0.6) {
     try {
@@ -5933,6 +5934,9 @@ const EXTENDED_SWATCHES = [
     groomImg: string
   ): string {
     const headerTitle = state.themeConfig.weddingHeaderTitle || "Walimatul 'Urs";
+    const brideParentsLabel = formatParentLabel('bride', wd.bride.parents);
+    const groomParentsLabel = formatParentLabel('groom', wd.groom.parents);
+    const accountHolderLabel = formatAccountHolder(wd.digitalEnvelope.accountHolder);
 
     const heroBannerHtml = coverPhotoUrl ? `
       <div class="preview-sec-hero pt-4 pb-2 px-3 text-center">
@@ -5978,7 +5982,7 @@ const EXTENDED_SWATCHES = [
             </div>
             <h4 class="text-sm font-bold font-serif" style="color: ${primaryColor}">${wd.bride.fullName || 'Fatimah Az-Zahra'}</h4>
             ${wd.bride.nickname ? `<p class="text-[10px] text-surface-300">(${wd.bride.nickname})</p>` : ''}
-            ${wd.bride.parents ? `<p class="text-[10px] text-slate-300 mt-0.5">Putri dari ${wd.bride.parents}</p>` : ''}
+            ${brideParentsLabel ? `<p class="text-[10px] text-slate-300 mt-0.5">${brideParentsLabel}</p>` : ''}
           </div>
 
           <!-- Separator -->
@@ -5991,7 +5995,7 @@ const EXTENDED_SWATCHES = [
             </div>
             <h4 class="text-sm font-bold font-serif" style="color: ${secondaryColor}">${wd.groom.fullName || 'Ali bin Abi Thalib'}</h4>
             ${wd.groom.nickname ? `<p class="text-[10px] text-surface-300">(${wd.groom.nickname})</p>` : ''}
-            ${wd.groom.parents ? `<p class="text-[10px] text-slate-300 mt-0.5">Putra dari ${wd.groom.parents}</p>` : ''}
+            ${groomParentsLabel ? `<p class="text-[10px] text-slate-300 mt-0.5">${groomParentsLabel}</p>` : ''}
           </div>
         </div>
       </section>
@@ -6078,34 +6082,6 @@ const EXTENDED_SWATCHES = [
     const akadDateFormatted = wd.akadEvent.date ? new Date(wd.akadEvent.date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
     const receptionDateFormatted = wd.receptionEvent.date ? new Date(wd.receptionEvent.date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
-    const formatGCalUrl = (title: string, date?: string, timeStart?: string, timeEnd?: string, venue?: string, address?: string) => {
-      if (!date) return '#';
-      const rawDate = date.replace(/-/g, '');
-      let startStr = rawDate;
-      let endStr = rawDate;
-      if (timeStart) {
-        const sTime = timeStart.replace(/:/g, '').padEnd(4, '0') + '00';
-        startStr = `${rawDate}T${sTime}`;
-        if (timeEnd) {
-          const eTime = timeEnd.replace(/:/g, '').padEnd(4, '0') + '00';
-          endStr = `${rawDate}T${eTime}`;
-        } else {
-          const [sh, sm] = timeStart.split(':').map(Number);
-          const eh = String(((sh || 0) + 2) % 24).padStart(2, '0');
-          const em = String(sm || 0).padStart(2, '0');
-          endStr = `${rawDate}T${eh}${em}00`;
-        }
-      }
-      const location = [venue, address].filter(Boolean).join(', ');
-      const q = new URLSearchParams({
-        action: 'TEMPLATE',
-        text: title,
-        dates: `${startStr}/${endStr}`,
-        ...(location ? { location } : {}),
-      });
-      return `https://calendar.google.com/calendar/render?${q.toString()}`;
-    };
-
     const eventsHtml = `
       <section id="preview-sec-acara" class="py-4 px-3">
         <div class="text-center mb-3">
@@ -6132,7 +6108,7 @@ const EXTENDED_SWATCHES = [
                 </a>
               ` : ''}
               ${wd.akadEvent.date ? `
-                <a href="${formatGCalUrl(`Akad Nikah: ${brideName} & ${groomName}`, wd.akadEvent.date, wd.akadEvent.timeStart, wd.akadEvent.timeEnd, wd.akadEvent.venue, wd.akadEvent.address)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-medium border border-white/20 bg-surface-800/80 text-surface-200 hover:text-white transition-all shadow-xs">
+                <a href="${buildGoogleCalendarUrl({ title: `Akad Nikah: ${brideName} & ${groomName}`, date: wd.akadEvent.date, timeRange: [wd.akadEvent.timeStart, wd.akadEvent.timeEnd].filter(Boolean).join(' - '), location: [wd.akadEvent.venue, wd.akadEvent.address].filter(Boolean).join(', ') })}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-medium border border-white/20 bg-surface-800/80 text-surface-200 hover:text-white transition-all shadow-xs">
                   <span>🗓️</span> Google Cal
                 </a>
               ` : ''}
@@ -6159,7 +6135,7 @@ const EXTENDED_SWATCHES = [
                   </a>
                 ` : ''}
                 ${wd.receptionEvent.date ? `
-                  <a href="${formatGCalUrl(`Resepsi: ${brideName} & ${groomName}`, wd.receptionEvent.date, wd.receptionEvent.timeStart, wd.receptionEvent.timeEnd, wd.receptionEvent.venue, wd.receptionEvent.address)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-medium border border-white/20 bg-surface-800/80 text-surface-200 hover:text-white transition-all shadow-xs">
+                  <a href="${buildGoogleCalendarUrl({ title: `Resepsi: ${brideName} & ${groomName}`, date: wd.receptionEvent.date, timeRange: [wd.receptionEvent.timeStart, wd.receptionEvent.timeEnd].filter(Boolean).join(' - '), location: [wd.receptionEvent.venue, wd.receptionEvent.address].filter(Boolean).join(', ') })}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-medium border border-white/20 bg-surface-800/80 text-surface-200 hover:text-white transition-all shadow-xs">
                     <span>🗓️</span> Google Cal
                   </a>
                 ` : ''}
@@ -6187,7 +6163,7 @@ const EXTENDED_SWATCHES = [
                   </a>
                 ` : ''}
                 ${wd.unduhMantu.date ? `
-                  <a href="${formatGCalUrl(`${wd.unduhMantu.title || 'Unduh Mantu'}: ${brideName} & ${groomName}`, wd.unduhMantu.date, wd.unduhMantu.time, undefined, wd.unduhMantu.locationName, wd.unduhMantu.address)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-medium border border-white/20 bg-surface-800/80 text-surface-200 hover:text-white transition-all shadow-xs">
+                  <a href="${buildGoogleCalendarUrl({ title: `${wd.unduhMantu.title || 'Unduh Mantu'}: ${brideName} & ${groomName}`, date: wd.unduhMantu.date, timeRange: wd.unduhMantu.time, location: [wd.unduhMantu.locationName, wd.unduhMantu.address].filter(Boolean).join(', ') })}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-medium border border-white/20 bg-surface-800/80 text-surface-200 hover:text-white transition-all shadow-xs">
                     <span>🗓️</span> Google Cal
                   </a>
                 ` : ''}
@@ -6269,7 +6245,7 @@ const EXTENDED_SWATCHES = [
         <div class="rounded-xl p-3 text-center border" style="background: linear-gradient(135deg, ${primaryColor}0d, ${secondaryColor}08); border-color: ${primaryColor}25;">
           ${wd.digitalEnvelope.bankName ? `<p class="text-xs font-semibold text-white mb-0.5">${wd.digitalEnvelope.bankName}</p>` : ''}
           ${wd.digitalEnvelope.accountNumber ? `<p class="text-base font-mono font-bold tracking-wider text-amber-200 mb-0.5">${wd.digitalEnvelope.accountNumber}</p>` : ''}
-          ${wd.digitalEnvelope.accountHolder ? `<p class="text-[10px] text-slate-300 mb-2.5">a.n. ${wd.digitalEnvelope.accountHolder}</p>` : ''}
+          ${accountHolderLabel ? `<p class="text-[10px] text-slate-300 mb-2.5">${accountHolderLabel}</p>` : ''}
           <button
             type="button"
             class="preview-copy-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold text-white shadow-md transition-all active:scale-95 cursor-pointer"
@@ -8065,7 +8041,7 @@ const EXTENDED_SWATCHES = [
         </div>
         <div class="flex flex-col sm:flex-row sm:justify-between items-start gap-1 sm:gap-2 min-w-0">
           <span class="text-sm text-surface-400 shrink-0">Amplop Digital</span>
-          <span class="text-sm font-medium text-surface-200 break-words break-all [overflow-wrap:anywhere] sm:text-right">💰 ${state.themeConfig.weddingData.digitalEnvelope.bankName ? `${state.themeConfig.weddingData.digitalEnvelope.bankName} (${state.themeConfig.weddingData.digitalEnvelope.accountNumber || '—'}) a/n ${state.themeConfig.weddingData.digitalEnvelope.accountHolder || '—'}` : '—'}</span>
+          <span class="text-sm font-medium text-surface-200 break-words break-all [overflow-wrap:anywhere] sm:text-right">💰 ${state.themeConfig.weddingData.digitalEnvelope.bankName ? `${state.themeConfig.weddingData.digitalEnvelope.bankName} (${state.themeConfig.weddingData.digitalEnvelope.accountNumber || '—'}) ${formatAccountHolder(state.themeConfig.weddingData.digitalEnvelope.accountHolder) || 'a.n. —'}` : '—'}</span>
         </div>` : ''}
         <div class="flex flex-col sm:flex-row sm:justify-between items-start gap-1 sm:gap-2 min-w-0">
           <span class="text-sm text-surface-400 shrink-0">Status Publikasi</span>

@@ -1,4 +1,5 @@
 import type { Card, Wish } from './types';
+import { buildGoogleCalendarUrl } from './wedding-formatters';
 
 /**
  * Canonical Showcase Wedding Card: Raden & Arum
@@ -60,12 +61,12 @@ export const SHOWCASE_WEDDING_CARD: Readonly<Card> = {
       bride: {
         fullName: 'Roro Arum Kusumawardhani, M.Psi.',
         nickname: 'Arum',
-        parents: 'Putri dari Bpk. K.R.T. Hendra Kusuma & Ibu Hj. Ratna Sari',
+        parents: 'Bpk. K.R.T. Hendra Kusuma & Ibu Hj. Ratna Sari',
       },
       groom: {
         fullName: 'Raden Mas Suryo Atmojo, S.Ars.',
         nickname: 'Raden',
-        parents: 'Putra dari Bpk. Ir. Bambang Atmojo & Ibu Dewi Anggraini',
+        parents: 'Bpk. Ir. Bambang Atmojo & Ibu Dewi Anggraini',
       },
       openingGreeting: 'Assalamu’alaikum Warahmatullahi Wabarakatuh. Dengan memohon rahmat dan ridho Tuhan Yang Maha Esa, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri pernikahan putra-putri kami.',
       sacredQuote: {
@@ -115,7 +116,7 @@ export const SHOWCASE_WEDDING_CARD: Readonly<Card> = {
       digitalEnvelope: {
         bankName: 'BCA',
         accountNumber: '8720192837',
-        accountHolder: 'a.n. Roro Arum Kusumawardhani',
+        accountHolder: 'Roro Arum Kusumawardhani',
       },
       turutMengundang: 'Keluarga Besar Keraton Yogyakarta\nKeluarga Besar Bpk. Prof. Dr. Budiman\nRekan Sejawat Ikatan Arsitek Indonesia (IAI)',
     },
@@ -164,34 +165,12 @@ export function formatGoogleCalendarUrl(event: {
   address?: string;
   description?: string;
 }): string {
-  if (!event.date) return '#';
-  const rawDate = event.date.replace(/-/g, '');
-  let startStr = rawDate;
-  let endStr = rawDate;
-
-  if (event.timeStart) {
-    const sTime = event.timeStart.replace(/:/g, '').padEnd(4, '0') + '00';
-    startStr = `${rawDate}T${sTime}`;
-    if (event.timeEnd) {
-      const eTime = event.timeEnd.replace(/:/g, '').padEnd(4, '0') + '00';
-      endStr = `${rawDate}T${eTime}`;
-    } else {
-      const [sh, sm] = event.timeStart.split(':').map(Number);
-      const eh = String(((sh || 0) + 2) % 24).padStart(2, '0');
-      const em = String(sm || 0).padStart(2, '0');
-      endStr = `${rawDate}T${eh}${em}00`;
-    }
-  }
-
-  const location = [event.venue, event.address].filter(Boolean).join(', ');
-  const query = new URLSearchParams({
-    action: 'TEMPLATE',
-    text: event.title,
-    dates: `${startStr}/${endStr}`,
-    ...(location ? { location } : {}),
-    ...(event.description ? { details: event.description } : {}),
+  return buildGoogleCalendarUrl({
+    title: event.title,
+    date: event.date,
+    timeRange: [event.timeStart, event.timeEnd].filter(Boolean).join(' - '),
+    location: [event.venue, event.address].filter(Boolean).join(', '),
+    details: event.description,
   });
-
-  return `https://calendar.google.com/calendar/render?${query.toString()}`;
 }
 

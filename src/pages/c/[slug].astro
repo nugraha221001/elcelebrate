@@ -8,6 +8,11 @@ import { getTrackById, getTrackUrl } from '../../lib/audio-tracks';
 import { resolveMediaUrl } from '../../lib/r2';
 
 import { SHOWCASE_WEDDING_CARD, SHOWCASE_WEDDING_WISHES } from '../../lib/showcase-wedding';
+import {
+  formatParentLabel,
+  formatAccountHolder,
+  buildGoogleCalendarUrl,
+} from '../../lib/wedding-formatters';
 
 export const prerender = false;
 
@@ -103,6 +108,10 @@ const weddingData: WeddingData | null = rawWeddingData
     }
   : null;
 
+const brideParentsLabel = weddingData ? formatParentLabel('bride', weddingData.bride.parents) : '';
+const groomParentsLabel = weddingData ? formatParentLabel('groom', weddingData.groom.parents) : '';
+const accountHolderLabel = weddingData ? formatAccountHolder(weddingData.digitalEnvelope.accountHolder) : '';
+
 // Evergreen future target date for demo wedding (30 days from today)
 const evergreenTargetMs = Date.now() + 30 * 24 * 60 * 60 * 1000;
 const evergreenTargetDate = new Date(evergreenTargetMs);
@@ -176,46 +185,6 @@ if (typedCard.category === 'anniversary' && typedCard.event_date) {
       isTogether: start.getTime() <= now.getTime(),
     };
   }
-}
-
-function formatGoogleCalendarUrl(event: {
-  title: string;
-  date?: string;
-  timeStart?: string;
-  timeEnd?: string;
-  venue?: string;
-  address?: string;
-  description?: string;
-}): string {
-  if (!event.date) return '#';
-  const rawDate = event.date.replace(/-/g, '');
-  let startStr = rawDate;
-  let endStr = rawDate;
-
-  if (event.timeStart) {
-    const sTime = event.timeStart.replace(/:/g, '').padEnd(4, '0') + '00';
-    startStr = `${rawDate}T${sTime}`;
-    if (event.timeEnd) {
-      const eTime = event.timeEnd.replace(/:/g, '').padEnd(4, '0') + '00';
-      endStr = `${rawDate}T${eTime}`;
-    } else {
-      const [sh, sm] = event.timeStart.split(':').map(Number);
-      const eh = String(((sh || 0) + 2) % 24).padStart(2, '0');
-      const em = String(sm || 0).padStart(2, '0');
-      endStr = `${rawDate}T${eh}${em}00`;
-    }
-  }
-
-  const location = [event.venue, event.address].filter(Boolean).join(', ');
-  const query = new URLSearchParams({
-    action: 'TEMPLATE',
-    text: event.title,
-    dates: `${startStr}/${endStr}`,
-    ...(location ? { location } : {}),
-    ...(event.description ? { details: event.description } : {}),
-  });
-
-  return `https://calendar.google.com/calendar/render?${query.toString()}`;
 }
 
 // Pattern SVGs
@@ -663,8 +632,8 @@ const hasBirthdayAge = birthdayAge.length > 0;
               <h2 class="text-xl font-bold" style={`color: ${theme.primaryColor}; font-family: ${fontFamily};`}>
                 {weddingData.bride.fullName}
               </h2>
-              {weddingData.bride.parents && (
-                <p class="text-slate-200 font-normal text-xs md:text-sm mt-1 tracking-wide">Putri dari {weddingData.bride.parents}</p>
+              {brideParentsLabel && (
+                <p class="text-slate-200 font-normal text-xs md:text-sm mt-1 tracking-wide">{brideParentsLabel}</p>
               )}
             </div>
 
@@ -681,8 +650,8 @@ const hasBirthdayAge = birthdayAge.length > 0;
               <h2 class="text-xl font-bold" style={`color: ${theme.secondaryColor}; font-family: ${fontFamily};`}>
                 {weddingData.groom.fullName}
               </h2>
-              {weddingData.groom.parents && (
-                <p class="text-slate-200 font-normal text-xs md:text-sm mt-1 tracking-wide">Putra dari {weddingData.groom.parents}</p>
+              {groomParentsLabel && (
+                <p class="text-slate-200 font-normal text-xs md:text-sm mt-1 tracking-wide">{groomParentsLabel}</p>
               )}
             </div>
           </div>
@@ -905,13 +874,11 @@ const hasBirthdayAge = birthdayAge.length > 0;
                 )}
                 {weddingData.akadEvent.date && (
                   <a
-                    href={formatGoogleCalendarUrl({
+                    href={buildGoogleCalendarUrl({
                       title: `Akad Nikah: ${weddingData.bride.nickname || weddingData.bride.fullName} & ${weddingData.groom.nickname || weddingData.groom.fullName}`,
                       date: weddingData.akadEvent.date,
-                      timeStart: weddingData.akadEvent.timeStart,
-                      timeEnd: weddingData.akadEvent.timeEnd,
-                      venue: weddingData.akadEvent.venue,
-                      address: weddingData.akadEvent.address,
+                      timeRange: [weddingData.akadEvent.timeStart, weddingData.akadEvent.timeEnd].filter(Boolean).join(' - '),
+                      location: [weddingData.akadEvent.venue, weddingData.akadEvent.address].filter(Boolean).join(', '),
                     })}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -958,13 +925,11 @@ const hasBirthdayAge = birthdayAge.length > 0;
                   )}
                   {weddingData.receptionEvent.date && (
                     <a
-                      href={formatGoogleCalendarUrl({
+                      href={buildGoogleCalendarUrl({
                         title: `Resepsi Pernikahan: ${weddingData.bride.nickname || weddingData.bride.fullName} & ${weddingData.groom.nickname || weddingData.groom.fullName}`,
                         date: weddingData.receptionEvent.date,
-                        timeStart: weddingData.receptionEvent.timeStart,
-                        timeEnd: weddingData.receptionEvent.timeEnd,
-                        venue: weddingData.receptionEvent.venue,
-                        address: weddingData.receptionEvent.address,
+                        timeRange: [weddingData.receptionEvent.timeStart, weddingData.receptionEvent.timeEnd].filter(Boolean).join(' - '),
+                        location: [weddingData.receptionEvent.venue, weddingData.receptionEvent.address].filter(Boolean).join(', '),
                       })}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -1016,12 +981,11 @@ const hasBirthdayAge = birthdayAge.length > 0;
                   )}
                   {weddingData.unduhMantu.date && (
                     <a
-                      href={formatGoogleCalendarUrl({
+                      href={buildGoogleCalendarUrl({
                         title: `${weddingData.unduhMantu.title || 'Unduh Mantu'}: ${weddingData.bride.nickname || weddingData.bride.fullName} & ${weddingData.groom.nickname || weddingData.groom.fullName}`,
                         date: weddingData.unduhMantu.date,
-                        timeStart: weddingData.unduhMantu.time,
-                        venue: weddingData.unduhMantu.locationName,
-                        address: weddingData.unduhMantu.address,
+                        timeRange: weddingData.unduhMantu.time,
+                        location: [weddingData.unduhMantu.locationName, weddingData.unduhMantu.address].filter(Boolean).join(', '),
                       })}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -1151,8 +1115,8 @@ const hasBirthdayAge = birthdayAge.length > 0;
                   {weddingData.digitalEnvelope.accountNumber}
                 </p>
               )}
-              {weddingData.digitalEnvelope.accountHolder && (
-                <p class="text-slate-200 text-xs md:text-sm font-medium mb-4">a.n. {weddingData.digitalEnvelope.accountHolder}</p>
+              {accountHolderLabel && (
+                <p class="text-slate-200 text-xs md:text-sm font-medium mb-4">{accountHolderLabel}</p>
               )}
               <button
                 id="copy-account-btn"
@@ -1920,12 +1884,12 @@ const hasBirthdayAge = birthdayAge.length > 0;
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 {typedCard.event_date && (
                   <a
-                    href={formatGoogleCalendarUrl({
+                    href={buildGoogleCalendarUrl({
                       title: theme.invitationEventType || `Undangan Spesial untuk ${recipientName}`,
                       date: typedCard.event_date,
-                      timeStart: theme.invitationTime?.split('-')[0]?.trim() || '10:00',
-                      venue: theme.invitationVenue,
-                      description: typedCard.message,
+                      timeRange: theme.invitationTime || '10:00',
+                      location: theme.invitationVenue,
+                      details: typedCard.message,
                     })}
                     target="_blank"
                     rel="noopener noreferrer"
