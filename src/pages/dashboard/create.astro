@@ -4,6 +4,8 @@ import Toast from '../../components/ui/Toast.astro';
 import { CATEGORY_META, CATEGORY_UNBOXING_OPTIONS, ROOT_OWNER_EMAIL, isAdminOrSuperAdmin, type UserRole } from '../../lib/types';
 import { AUDIO_TRACKS } from '../../lib/audio-tracks';
 import { DURATION_TIERS, formatRupiah } from '../../lib/pricing';
+import { WEDDING_TEMPLATE_LIST } from '../../lib/wedding-templates';
+import { CORNER_ORNAMENTS } from '../../lib/corner-ornaments';
 
 export const prerender = false;
 
@@ -134,6 +136,52 @@ const EXTENDED_SWATCHES = [
           <p class="mt-2 text-sm text-surface-400">Atur nuansa visual dan palet warna kartu</p>
 
           <div class="mt-6 space-y-6">
+            <!-- Nusantara Template Presets -->
+            <div id="nusantara-template-panel" class="rounded-2xl border border-[#f5c563]/20 bg-surface-900/60 p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-sm font-semibold text-surface-200">🏛️ Preset Nusantara</label>
+                <span class="text-xs text-[#f5c563] bg-[#f5c563]/10 border border-[#f5c563]/25 px-2.5 py-0.5 rounded-full font-medium shrink-0">6 Tema Budaya</span>
+              </div>
+              <p class="text-xs text-surface-400">Pilih gaya undangan kurasi budaya Indonesia, lalu bebas sesuaikan warna, font, dan ornamen di bawah:</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="nusantara-template-grid">
+                {WEDDING_TEMPLATE_LIST.map((tpl) => {
+                  const isDefault = tpl.id === 'atelier-velvet';
+                  return (
+                    <button
+                      type="button"
+                      class:list={[
+                        'template-preset-btn relative flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all cursor-pointer min-w-0',
+                        isDefault
+                          ? 'border-[#f5c563] ring-2 ring-[#f5c563]/40 bg-[#f5c563]/15 text-white font-medium shadow-lg shadow-[#f5c563]/10'
+                          : 'bg-surface-800/60 border-white/10 text-surface-400 hover:border-white/20 hover:text-surface-200',
+                      ]}
+                      data-template-id={tpl.id}
+                    >
+                      <span class:list={[
+                        'template-active-check absolute top-2.5 right-2.5 h-4 w-4 items-center justify-center rounded-full bg-[#f5c563] text-[10px] font-bold text-[#0f0d15] shadow-sm shadow-[#f5c563]/50',
+                        isDefault ? 'flex' : 'hidden',
+                      ]}>✓</span>
+                      <div class="pr-6">
+                        <span class="inline-block rounded-full border border-white/15 bg-black/25 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#f5c563] mb-1.5">
+                          {tpl.badge}
+                        </span>
+                        <div class="text-xs font-semibold text-surface-100 leading-snug">{tpl.name}</div>
+                        <div class="text-[10px] text-surface-400 leading-tight mt-0.5">{tpl.subtitle}</div>
+                      </div>
+                      <div class="mt-3 flex items-center gap-1.5" aria-hidden="true">
+                        {tpl.swatches.map((hex) => (
+                          <span
+                            class="h-3.5 w-3.5 rounded-full border border-white/25 shadow-xs shrink-0"
+                            style={`background-color: ${hex};`}
+                          ></span>
+                        ))}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <!-- Greetings Occasion Selector (Step 2) -->
             <div id="greetings-occasion-panel" class="hidden rounded-2xl border border-amber-500/20 bg-surface-900/60 p-4 space-y-3">
               <div class="flex items-center justify-between">
@@ -714,74 +762,7 @@ const EXTENDED_SWATCHES = [
               <label class="mb-2 block text-sm font-medium text-surface-200">Ornamen Sudut</label>
               <p class="mb-3 text-xs text-surface-500">Motif budaya nusantara & aksen mewah membingkai keempat sudut kartu</p>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="corner-ornaments-grid">
-                {[
-                  {
-                    id: 'none',
-                    emoji: '✕',
-                    label: 'Tanpa Ornamen',
-                    desc: 'Tanpa ornamen sudut',
-                  },
-                  {
-                    id: 'botanical',
-                    emoji: '🌿',
-                    label: 'Botanical Leafy',
-                    desc: 'Ranting dedaunan organik dengan ayunan semilir angin lembut',
-                  },
-                  {
-                    id: 'keraton',
-                    emoji: '🏛️',
-                    label: 'Keraton Floral',
-                    desc: 'Ukiran motif lung-lungan flora khas keraton Jawa & Jepara',
-                  },
-                  {
-                    id: 'melati',
-                    emoji: '🤍',
-                    label: 'Ronce Melati',
-                    desc: 'Untaian ronce bunga melati & sirih sakral pernikahan adat',
-                  },
-                  {
-                    id: 'pucukrebung',
-                    emoji: '🎋',
-                    label: 'Pucuk Rebung',
-                    desc: 'Motif geometris songket Minang & Melayu berwibawa',
-                  },
-                  {
-                    id: 'artdeco',
-                    emoji: '⚜️',
-                    label: 'Art Deco Gatsby',
-                    desc: 'Garis geometris sudut emas simetris khas era kemewahan Gatsby',
-                  },
-                  {
-                    id: 'baroque',
-                    emoji: '👑',
-                    label: 'Baroque Flourish',
-                    desc: 'Sentuhan ornamen floral klasik istana megah era Victoria',
-                  },
-                  {
-                    id: 'diamond-frame',
-                    emoji: '💎',
-                    label: 'Diamond Frame',
-                    desc: 'Garis ganda minimalis mewah dengan aksen permata berlian',
-                  },
-                  {
-                    id: 'celestial',
-                    emoji: '🌙',
-                    label: 'Celestial Starburst',
-                    desc: 'Pancaran bintang gemerlap dan sabit malam tematik',
-                  },
-                  {
-                    id: 'gunungan',
-                    emoji: '🏔️',
-                    label: 'Gunungan Wayang',
-                    desc: 'Siluet gapura wayang gunungan kaya filosofi kehidupan',
-                  },
-                  {
-                    id: 'mandala',
-                    emoji: '🏵️',
-                    label: 'Mandala Lace',
-                    desc: 'Pola renda melingkar simetris anggun dan menenangkan',
-                  },
-                ].map((co) => {
+                {CORNER_ORNAMENTS.map((co) => {
                   const isDefault = co.id === 'none';
                   return (
                     <button
@@ -2282,7 +2263,13 @@ const EXTENDED_SWATCHES = [
   import { compressImage, uploadToR2 } from '../../lib/image-compress';
   import { CATEGORY_DEFAULTS, RECOMMENDED_TRACKS, AUDIO_TRACKS, LEGACY_TRACK_MAP } from '../../lib/audio-tracks';
   import { getCornerOrnamentSvgContent } from '../../lib/corner-ornaments';
-  import { CATEGORY_UNBOXING_OPTIONS, resolveUnboxingStyle, type CardCategory } from '../../lib/types';
+  import {
+    getWeddingTemplate,
+    getTemplateBackdropSvgDataUri,
+    renderTemplateDividerHtml,
+    getTemplateReadableHeadingColor,
+  } from '../../lib/wedding-templates';
+  import { CATEGORY_UNBOXING_OPTIONS, resolveUnboxingStyle, type CardCategory, type WeddingTemplateId } from '../../lib/types';
   import { formatParentLabel, formatAccountHolder, buildGoogleCalendarUrl } from '../../lib/wedding-formatters';
 
   function triggerBirthdayCelebration(originX = 0.5, originY = 0.6) {
@@ -2342,6 +2329,7 @@ const EXTENDED_SWATCHES = [
   interface CardState {
     category: string;
     themeConfig: {
+      templateId?: WeddingTemplateId;
       primaryColor: string;
       secondaryColor: string;
       backgroundColor: string;
@@ -2433,6 +2421,7 @@ const EXTENDED_SWATCHES = [
   const state: CardState = {
     category: '',
     themeConfig: {
+      templateId: 'atelier-velvet',
       primaryColor: '#f5c563',
       secondaryColor: '#e07a93',
       backgroundColor: '#181522',
@@ -3173,6 +3162,28 @@ const EXTENDED_SWATCHES = [
   ];
 
   function syncThemeSelectorActiveStates() {
+    // 0. Nusantara Template Preset
+    const currentTemplateId = getWeddingTemplate(state.themeConfig.templateId).id;
+    document.querySelectorAll('[data-template-id]').forEach((btn) => {
+      const isSelected = (btn as HTMLElement).dataset.templateId === currentTemplateId;
+      const check = btn.querySelector('.template-active-check');
+      if (isSelected) {
+        btn.classList.remove(...INACTIVE_THEME_CLASSES);
+        btn.classList.add(...ACTIVE_THEME_CLASSES);
+        if (check) {
+          check.classList.remove('hidden');
+          check.classList.add('flex');
+        }
+      } else {
+        btn.classList.remove(...ACTIVE_THEME_CLASSES);
+        btn.classList.add(...INACTIVE_THEME_CLASSES);
+        if (check) {
+          check.classList.add('hidden');
+          check.classList.remove('flex');
+        }
+      }
+    });
+
     // 1. Background Pattern
     const currentPattern = state.themeConfig.backgroundPattern || 'none';
     document.querySelectorAll('[data-pattern]').forEach((btn) => {
@@ -3388,6 +3399,30 @@ const EXTENDED_SWATCHES = [
   document.querySelectorAll('[data-corner-ornament]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.themeConfig.cornerOrnament = (btn as HTMLElement).dataset.cornerOrnament || 'none';
+      syncThemeSelectorActiveStates();
+      updateLivePreview();
+    });
+  });
+
+  document.querySelectorAll('[data-template-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const templateId = (btn as HTMLElement).dataset.templateId;
+      const preset = getWeddingTemplate(templateId);
+      state.themeConfig.templateId = preset.id;
+      state.themeConfig.primaryColor = preset.defaults.primaryColor.toLowerCase();
+      state.themeConfig.secondaryColor = preset.defaults.secondaryColor.toLowerCase();
+      state.themeConfig.backgroundColor = preset.defaults.backgroundColor.toLowerCase();
+      state.themeConfig.fontFamily = preset.defaults.fontFamily;
+      state.themeConfig.cornerOrnament = preset.defaults.cornerOrnament;
+      if (preset.defaults.ambientEffect) {
+        state.themeConfig.ambientEffect = preset.defaults.ambientEffect;
+      }
+      if (state.category === 'wedding' && preset.defaults.unboxingStyle) {
+        state.themeConfig.unboxingStyle = preset.defaults.unboxingStyle;
+        state.themeConfig.unboxStyle = 'envelope';
+      }
+      if (primaryInput) primaryInput.value = state.themeConfig.primaryColor;
+      if (secondaryInput) secondaryInput.value = state.themeConfig.secondaryColor;
       syncThemeSelectorActiveStates();
       updateLivePreview();
     });
@@ -5498,6 +5533,9 @@ const EXTENDED_SWATCHES = [
     celestial: '🌙 Celestial Starburst',
     gunungan: '🏔️ Gunungan Wayang',
     mandala: '🏵️ Mandala Lace',
+    'batik-floral': '🌸 Batik Floral',
+    songket: '🔶 Songket Tenun',
+    arabesque: '🕌 Arabesque Kubah',
   };
 
   const flagIndoBadge = '<span class="inline-flex items-center gap-1.5"><svg class="inline-block h-3.5 w-4.5 rounded-xs shrink-0 align-middle" viewBox="0 0 24 16" fill="none"><path d="M0 0h24v8H0z" fill="#e11d48"/><path d="M0 8h24v8H0z" fill="#ffffff"/><rect width="24" height="16" rx="2" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/></svg><span>Hari Kemerdekaan RI</span></span>';
@@ -5533,8 +5571,32 @@ const EXTENDED_SWATCHES = [
     guestName: string,
     coverPhotoUrl: string
   ): string {
+    const activeTemplate = getWeddingTemplate(state.themeConfig.templateId);
+    const isCustomTemplate = activeTemplate.id !== 'atelier-velvet';
+    const bgColor = state.themeConfig.backgroundColor || '#181522';
+    const headingPrimaryColor = isCustomTemplate
+      ? getTemplateReadableHeadingColor(primaryColor, secondaryColor)
+      : primaryColor;
+
+    const coverPortraitShapeClass = !isCustomTemplate
+      ? 'h-28 w-22 sm:h-32 sm:w-26 rounded-t-full border border-amber-300/40'
+      : activeTemplate.frameShape === 'arch-dome'
+        ? 'h-28 w-22 sm:h-32 sm:w-26 tpl-frame-arch-dome'
+        : activeTemplate.frameShape === 'arch-flat'
+          ? 'h-28 w-22 sm:h-32 sm:w-26 tpl-frame-arch-flat'
+          : activeTemplate.frameShape === 'medallion-ring'
+            ? 'h-26 w-26 sm:h-28 sm:w-28 tpl-frame-medallion elc-medallion-pulse'
+            : 'h-28 w-22 sm:h-32 sm:w-26 rounded-t-full border border-amber-300/40';
+
+    const coverBlurBackdrop = isCustomTemplate && activeTemplate.coverBlurPx > 0 && coverPhotoUrl
+      ? `<img src="${coverPhotoUrl}" alt="" aria-hidden="true" class="tpl-cover-blur absolute inset-0 h-full w-full object-cover opacity-50 z-10" />
+         <div class="pointer-events-none absolute inset-0 z-11" style="background: linear-gradient(180deg, ${bgColor}99 0%, ${bgColor}dd 100%);"></div>`
+      : '';
+
+    const gateOpacityClass = isCustomTemplate && activeTemplate.coverBlurPx > 0 ? 'opacity-75' : '';
+
     const photoOrRings = coverPhotoUrl
-      ? `<div class="relative mx-auto mb-3 h-28 w-22 sm:h-32 sm:w-26 overflow-hidden rounded-t-full border border-amber-300/40 shadow-xl bg-black/20">
+      ? `<div class="relative mx-auto mb-3 overflow-hidden ${coverPortraitShapeClass} shadow-xl bg-black/20">
            <img src="${coverPhotoUrl}" alt="Mempelai" class="h-full w-full object-cover" />
            <div class="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent pointer-events-none"></div>
          </div>`
@@ -5543,9 +5605,9 @@ const EXTENDED_SWATCHES = [
     const commonCenter = `
       <div class="preview-cover-content text-center px-4 relative z-25 max-w-full">
         ${photoOrRings}
-        <p class="text-[10px] uppercase tracking-[0.25em] text-[#e07a93] font-medium mb-1" style="font-family: ${font}">${headerTitle}</p>
+        <p class="text-[10px] uppercase tracking-[0.25em] text-[#e07a93] font-medium mb-1" style="font-family: ${font}; color: ${secondaryColor};">${headerTitle}</p>
         <h3 class="text-xl font-bold font-serif text-white tracking-wide" style="font-family: ${font}">
-          <span style="color: ${primaryColor}">${brideName}</span>
+          <span style="color: ${headingPrimaryColor}">${brideName}</span>
           <span class="text-sm font-light text-surface-300 mx-1">&</span>
           <span style="color: ${secondaryColor}">${groomName}</span>
         </h3>
@@ -5581,8 +5643,9 @@ const EXTENDED_SWATCHES = [
 
     if (unboxingStyle === 'gate-split') {
       return `
-        <div class="preview-cover-gate preview-gate-left absolute inset-y-0 left-0 w-1/2 overflow-hidden pointer-events-none border-r border-[#f5c563]/40 z-20" style="background: linear-gradient(135deg, #181522, ${primaryColor}25, #181522);"></div>
-        <div class="preview-cover-gate preview-gate-right absolute inset-y-0 right-0 w-1/2 overflow-hidden pointer-events-none border-l border-[#f5c563]/40 z-20" style="background: linear-gradient(225deg, #181522, ${secondaryColor}25, #181522);"></div>
+        ${coverBlurBackdrop}
+        <div class="preview-cover-gate preview-gate-left absolute inset-y-0 left-0 w-1/2 overflow-hidden pointer-events-none border-r border-[#f5c563]/40 z-20 ${gateOpacityClass}" style="background: linear-gradient(135deg, ${bgColor}, ${primaryColor}25, ${bgColor});"></div>
+        <div class="preview-cover-gate preview-gate-right absolute inset-y-0 right-0 w-1/2 overflow-hidden pointer-events-none border-l border-[#f5c563]/40 z-20 ${gateOpacityClass}" style="background: linear-gradient(225deg, ${bgColor}, ${secondaryColor}25, ${bgColor});"></div>
         <div class="preview-seam-glow pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 z-22 w-0.5 bg-linear-to-b from-transparent via-[#f5c563]/60 to-transparent"></div>
         ${commonCenter}
       `;
@@ -5590,16 +5653,18 @@ const EXTENDED_SWATCHES = [
 
     if (unboxingStyle === 'curtain-lift') {
       return `
-        <div class="preview-curtain absolute inset-0 z-20 flex flex-col items-center justify-center p-4 text-center overflow-hidden" style="background: linear-gradient(180deg, ${primaryColor}30, #181522 40%, ${secondaryColor}30);">
+        ${coverBlurBackdrop}
+        <div class="preview-curtain absolute inset-0 z-20 flex flex-col items-center justify-center p-4 text-center overflow-hidden ${gateOpacityClass}" style="background: linear-gradient(180deg, ${primaryColor}30, ${bgColor}cc 45%, ${secondaryColor}30);">
           ${commonCenter}
         </div>
       `;
     }
 
     return `
+      ${coverBlurBackdrop}
       <div class="wax-envelope-perspective absolute top-0 inset-x-0 h-16 pointer-events-none z-15 flex justify-center">
         <svg class="w-full h-full drop-shadow-md preview-envelope-flap" viewBox="0 0 400 80" preserveAspectRatio="none">
-          <polygon points="0,0 400,0 200,75" fill="#181522" stroke="${primaryColor}" stroke-opacity="0.4" stroke-width="1.2" />
+          <polygon points="0,0 400,0 200,75" fill="${bgColor}" stroke="${primaryColor}" stroke-opacity="0.4" stroke-width="1.2" />
         </svg>
       </div>
       ${commonCenter}
@@ -5937,10 +6002,49 @@ const EXTENDED_SWATCHES = [
     const brideParentsLabel = formatParentLabel('bride', wd.bride.parents);
     const groomParentsLabel = formatParentLabel('groom', wd.groom.parents);
     const accountHolderLabel = formatAccountHolder(wd.digitalEnvelope.accountHolder);
+    const activeTemplate = getWeddingTemplate(state.themeConfig.templateId);
+    const isCustomTemplate = activeTemplate.id !== 'atelier-velvet';
+    const headingPrimaryColor = isCustomTemplate
+      ? getTemplateReadableHeadingColor(primaryColor, secondaryColor)
+      : primaryColor;
+
+    const heroFrameClass = !isCustomTemplate
+      ? 'rounded-t-[80px] rounded-b-2xl border-2 border-amber-300/40'
+      : activeTemplate.frameShape === 'arch-dome'
+        ? 'tpl-frame-arch-dome'
+        : activeTemplate.frameShape === 'arch-flat'
+          ? 'tpl-frame-arch-flat'
+          : activeTemplate.frameShape === 'medallion-ring'
+            ? 'tpl-frame-medallion'
+            : 'rounded-t-[80px] rounded-b-2xl border-2 border-amber-300/40';
+
+    const portraitFrameClass = !isCustomTemplate
+      ? 'h-20 w-20 rounded-full border-2 shadow-lg ring-2 ring-amber-300/30'
+      : activeTemplate.frameShape === 'arch-dome'
+        ? 'h-24 w-20 tpl-frame-arch-dome shadow-lg'
+        : activeTemplate.frameShape === 'arch-flat'
+          ? 'h-24 w-20 tpl-frame-arch-flat shadow-lg'
+          : activeTemplate.frameShape === 'medallion-ring'
+            ? 'h-20 w-20 tpl-frame-medallion elc-medallion-pulse shadow-lg'
+            : 'h-20 w-20 rounded-full border-2 shadow-lg ring-2 ring-amber-300/30';
+
+    const cardVariantClass = !isCustomTemplate
+      ? ''
+      : activeTemplate.cardVariant === 'arch-maroon-veil'
+        ? 'tpl-card-arch-maroon-veil'
+        : activeTemplate.cardVariant === 'parchment-rose'
+          ? 'tpl-card-parchment-rose'
+          : activeTemplate.cardVariant === 'emerald-frosted'
+            ? 'tpl-card-emerald-frosted'
+            : '';
+
+    const sectionDividerHtml = isCustomTemplate
+      ? renderTemplateDividerHtml(activeTemplate.dividerStyle, primaryColor, secondaryColor, true)
+      : '';
 
     const heroBannerHtml = coverPhotoUrl ? `
       <div class="preview-sec-hero pt-4 pb-2 px-3 text-center">
-        <div class="relative mx-auto max-w-[270px] overflow-hidden rounded-t-[80px] rounded-b-2xl border-2 border-amber-300/40 shadow-xl bg-white/5 ring-2 ring-white/10">
+        <div class="relative mx-auto max-w-[270px] overflow-hidden ${heroFrameClass} shadow-xl bg-white/5 ring-2 ring-white/10">
           <div class="aspect-4/5 w-full overflow-hidden">
             <img src="${coverPhotoUrl}" alt="Mempelai" class="hero-couple-photo ken-burns-active w-full h-full object-cover will-change-transform" />
           </div>
@@ -5977,20 +6081,20 @@ const EXTENDED_SWATCHES = [
         <div class="flex flex-col items-center gap-3">
           <!-- Bride -->
           <div class="text-center flex flex-col items-center w-full">
-            <div class="h-20 w-20 rounded-full overflow-hidden border-2 shadow-lg ring-2 ring-amber-300/30 mb-1.5" style="border-color: ${primaryColor}60;">
+            <div class="${portraitFrameClass} overflow-hidden mb-1.5" ${!isCustomTemplate ? `style="border-color: ${primaryColor}60;"` : ''}>
               <img src="${brideImg}" alt="${wd.bride.fullName || 'Bride'}" class="h-full w-full object-cover" />
             </div>
-            <h4 class="text-sm font-bold font-serif" style="color: ${primaryColor}">${wd.bride.fullName || 'Fatimah Az-Zahra'}</h4>
+            <h4 class="text-sm font-bold font-serif" style="color: ${headingPrimaryColor}">${wd.bride.fullName || 'Fatimah Az-Zahra'}</h4>
             ${wd.bride.nickname ? `<p class="text-[10px] text-surface-300">(${wd.bride.nickname})</p>` : ''}
             ${brideParentsLabel ? `<p class="text-[10px] text-slate-300 mt-0.5">${brideParentsLabel}</p>` : ''}
           </div>
 
           <!-- Separator -->
-          <div class="text-xl font-light text-slate-400 my-0.5" style="color: ${secondaryColor}70">&</div>
+          <div class="text-xl font-light text-slate-400 my-0.5" style="color: ${secondaryColor}90">&</div>
 
           <!-- Groom -->
           <div class="text-center flex flex-col items-center w-full">
-            <div class="h-20 w-20 rounded-full overflow-hidden border-2 shadow-lg ring-2 ring-amber-300/30 mb-1.5" style="border-color: ${secondaryColor}60;">
+            <div class="${portraitFrameClass} overflow-hidden mb-1.5" ${!isCustomTemplate ? `style="border-color: ${secondaryColor}60;"` : ''}>
               <img src="${groomImg}" alt="${wd.groom.fullName || 'Groom'}" class="h-full w-full object-cover" />
             </div>
             <h4 class="text-sm font-bold font-serif" style="color: ${secondaryColor}">${wd.groom.fullName || 'Ali bin Abi Thalib'}</h4>
@@ -6003,7 +6107,7 @@ const EXTENDED_SWATCHES = [
 
     const sacredQuoteHtml = (wd.sacredQuote?.quote && wd.sacredQuote?.enabled !== false) ? `
       <section class="py-2.5 px-3 text-center">
-        <div class="relative rounded-xl p-3.5 border border-[#f5c563]/30 bg-[#f5c563]/5 overflow-hidden">
+        <div class="relative rounded-xl p-3.5 border border-[#f5c563]/30 bg-[#f5c563]/5 overflow-hidden ${cardVariantClass}">
           <div class="pointer-events-none absolute inset-1.5 rounded-lg border border-[#f5c563]/20" aria-hidden="true"></div>
           <div class="relative z-10">
             <p class="text-[11px] italic text-slate-100 leading-relaxed whitespace-pre-line font-serif">"${wd.sacredQuote.quote}"</p>
@@ -6016,10 +6120,10 @@ const EXTENDED_SWATCHES = [
 
     const messageHtml = state.message ? `
       <section class="py-2.5 px-3">
-        <div class="rounded-xl p-4 text-center border relative overflow-hidden bg-linear-to-b from-[#1b1728]/95 to-[#120f1d]/95 border-[#f5c563]/30 shadow-lg">
+        <div class="rounded-xl p-4 text-center border relative overflow-hidden bg-linear-to-b from-[#1b1728]/95 to-[#120f1d]/95 border-[#f5c563]/30 shadow-lg ${cardVariantClass}">
           <div class="pointer-events-none absolute inset-1.5 rounded-lg ring-1 ring-inset ring-[#f5c563]/15"></div>
           <div class="relative z-10 mb-2">
-            <h5 class="font-serif text-xs font-bold tracking-wider text-[#f5c563]">Untaian Harapan & Doa</h5>
+            <h5 class="font-serif text-xs font-bold tracking-wider" style="color: ${isCustomTemplate ? secondaryColor : '#f5c563'};">Untaian Harapan & Doa</h5>
             <div class="champagne-divider my-1.5"></div>
           </div>
           <p class="relative z-10 whitespace-pre-wrap font-serif italic text-xs leading-relaxed font-light text-white/90">${state.message}</p>
@@ -6090,10 +6194,10 @@ const EXTENDED_SWATCHES = [
         </div>
         <div class="space-y-3">
           <!-- Akad -->
-          <div class="rounded-xl p-3 border" style="background: ${primaryColor}0a; border-color: ${primaryColor}20;">
+          <div class="rounded-xl p-3 border ${cardVariantClass}" style="background: ${primaryColor}0a; border-color: ${primaryColor}20;">
             <div class="flex items-center gap-1.5 mb-1.5">
               <span class="text-sm">🕌</span>
-              <h5 class="text-xs font-semibold" style="color: ${primaryColor}">Akad Nikah</h5>
+              <h5 class="text-xs font-semibold" style="color: ${headingPrimaryColor}">Akad Nikah</h5>
             </div>
             <div class="space-y-0.5 text-[11px] text-slate-200">
               ${akadDateFormatted ? `<p class="font-medium">📅 ${akadDateFormatted}</p>` : ''}
@@ -6117,7 +6221,7 @@ const EXTENDED_SWATCHES = [
 
           <!-- Resepsi -->
           ${(wd.receptionEvent.date || wd.receptionEvent.venue) ? `
-            <div class="rounded-xl p-3 border" style="background: ${secondaryColor}0a; border-color: ${secondaryColor}20;">
+            <div class="rounded-xl p-3 border ${cardVariantClass}" style="background: ${secondaryColor}0a; border-color: ${secondaryColor}20;">
               <div class="flex items-center gap-1.5 mb-1.5">
                 <span class="text-sm">🎉</span>
                 <h5 class="text-xs font-semibold" style="color: ${secondaryColor}">Resepsi</h5>
@@ -6145,10 +6249,10 @@ const EXTENDED_SWATCHES = [
 
           <!-- Unduh Mantu -->
           ${(wd.unduhMantu?.enabled) ? `
-            <div class="rounded-xl p-3 border border-white/10 bg-white/5">
+            <div class="rounded-xl p-3 border border-white/10 bg-white/5 ${cardVariantClass}">
               <div class="flex items-center gap-1.5 mb-1.5">
                 <span class="text-sm">🏡</span>
-                <h5 class="text-xs font-semibold" style="color: ${primaryColor}">${wd.unduhMantu.title || 'Unduh Mantu'}</h5>
+                <h5 class="text-xs font-semibold" style="color: ${headingPrimaryColor}">${wd.unduhMantu.title || 'Unduh Mantu'}</h5>
               </div>
               <div class="space-y-0.5 text-[11px] text-slate-200">
                 ${wd.unduhMantu.date ? `<p class="font-medium">📅 ${new Date(wd.unduhMantu.date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>` : ''}
@@ -6242,7 +6346,7 @@ const EXTENDED_SWATCHES = [
       <section id="preview-sec-amplop" class="py-4 px-3 text-center">
         <h4 class="text-[10px] font-semibold tracking-[0.2em] text-slate-300 uppercase mb-1">💰 Amplop Digital</h4>
         <div class="champagne-divider mb-3"></div>
-        <div class="rounded-xl p-3 text-center border" style="background: linear-gradient(135deg, ${primaryColor}0d, ${secondaryColor}08); border-color: ${primaryColor}25;">
+        <div class="rounded-xl p-3 text-center border ${cardVariantClass}" style="background: linear-gradient(135deg, ${primaryColor}0d, ${secondaryColor}08); border-color: ${primaryColor}25;">
           ${wd.digitalEnvelope.bankName ? `<p class="text-xs font-semibold text-white mb-0.5">${wd.digitalEnvelope.bankName}</p>` : ''}
           ${wd.digitalEnvelope.accountNumber ? `<p class="text-base font-mono font-bold tracking-wider text-amber-200 mb-0.5">${wd.digitalEnvelope.accountNumber}</p>` : ''}
           ${accountHolderLabel ? `<p class="text-[10px] text-slate-300 mb-2.5">${accountHolderLabel}</p>` : ''}
@@ -6386,14 +6490,17 @@ const EXTENDED_SWATCHES = [
     return `
       ${heroBannerHtml}
       ${mempelaiHtml}
+      ${sectionDividerHtml}
       ${sacredQuoteHtml}
       ${messageHtml}
       ${loveStoryHtml}
       ${timelineHtml}
       ${countdownHtml}
+      ${sectionDividerHtml}
       ${eventsHtml}
       ${dresscodeHtml}
       ${galleryHtml}
+      ${sectionDividerHtml}
       ${envelopeHtml}
       ${turutMengundangHtml}
       ${wishesHtml}
@@ -6859,11 +6966,21 @@ const EXTENDED_SWATCHES = [
       },
     };
 
+    const activeTemplate = getWeddingTemplate(state.themeConfig.templateId);
+    const bgColor = state.themeConfig.backgroundColor || '#181522';
     const pattern = patternMap[state.themeConfig.backgroundPattern] || patternMap.none;
-    const gradient = `linear-gradient(135deg, ${state.themeConfig.primaryColor || '#f5c563'}22, ${state.themeConfig.secondaryColor || '#e07a93'}15, #181522)`;
-    const bgImage = pattern.image !== 'none' ? `${pattern.image}, ${gradient}` : gradient;
-    const bgSize = pattern.image !== 'none' ? `${pattern.size}, auto` : 'auto';
-    const bgColor = '#181522';
+    const gradient = `linear-gradient(135deg, ${state.themeConfig.primaryColor || '#f5c563'}22, ${state.themeConfig.secondaryColor || '#e07a93'}15, ${bgColor})`;
+    const templatePattern = (state.themeConfig.backgroundPattern === 'none' && activeTemplate.id !== 'atelier-velvet' && activeTemplate.patternStyle !== 'none')
+      ? getTemplateBackdropSvgDataUri(activeTemplate.patternStyle, state.themeConfig.secondaryColor)
+      : null;
+    const resolvedPatternImage = pattern.image !== 'none'
+      ? pattern.image
+      : (templatePattern && templatePattern.image !== 'none' ? templatePattern.image : 'none');
+    const resolvedPatternSize = pattern.image !== 'none'
+      ? pattern.size
+      : (templatePattern && templatePattern.image !== 'none' ? templatePattern.size : 'auto');
+    const bgImage = resolvedPatternImage !== 'none' ? `${resolvedPatternImage}, ${gradient}` : gradient;
+    const bgSize = resolvedPatternImage !== 'none' ? `${resolvedPatternSize}, auto` : 'auto';
 
     const activeAmbient = (state.themeConfig as any).ambientEffect || 'none';
     const ambientCanvasHtml = activeAmbient !== 'none'
@@ -7518,6 +7635,7 @@ const EXTENDED_SWATCHES = [
       (screen as any)._countdownInterval = null;
     }
 
+    screen.dataset.template = getWeddingTemplate(state.themeConfig.templateId).id;
     screen.style.backgroundColor = previewData.bgColor;
     screen.style.backgroundImage = previewData.bgImage;
     screen.style.backgroundSize = previewData.bgSize;
@@ -7621,8 +7739,10 @@ const EXTENDED_SWATCHES = [
       document.getElementById('step5-preview-corner-frame'),
     ];
 
+    const activeTemplate = getWeddingTemplate(state.themeConfig.templateId);
     frames.forEach((frame) => {
       if (!frame) return;
+      (frame as HTMLElement).dataset.sway = activeTemplate.swayOrnaments ? 'true' : 'false';
       if (activeMotif === 'none' || !cornerHtml) {
         frame.innerHTML = '';
       } else {
@@ -7939,7 +8059,7 @@ const EXTENDED_SWATCHES = [
         </div>` : ''}
         <div class="flex flex-col sm:flex-row sm:justify-between items-start gap-1 sm:gap-2 min-w-0">
           <span class="text-sm text-surface-400 shrink-0">Tema</span>
-          <span class="text-sm font-medium text-surface-200 break-words break-all [overflow-wrap:anywhere] sm:text-right">${fontSummaryMap[state.themeConfig.fontFamily] || state.themeConfig.fontFamily} · ${patternSummaryMap[state.themeConfig.backgroundPattern] || state.themeConfig.backgroundPattern}</span>
+          <span class="text-sm font-medium text-surface-200 break-words break-all [overflow-wrap:anywhere] sm:text-right">${getWeddingTemplate(state.themeConfig.templateId).name} · ${fontSummaryMap[state.themeConfig.fontFamily] || state.themeConfig.fontFamily} · ${patternSummaryMap[state.themeConfig.backgroundPattern] || state.themeConfig.backgroundPattern}</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:justify-between items-start gap-1 sm:gap-2 min-w-0">
           <span class="text-sm text-surface-400 shrink-0">Foto</span>
@@ -8338,6 +8458,7 @@ const EXTENDED_SWATCHES = [
           ...state.themeConfig,
           ...card.theme_config,
         };
+        state.themeConfig.templateId = getWeddingTemplate((card.theme_config as any).templateId).id;
         state.themeConfig.unboxingStyle = resolveUnboxingStyle(card.category, (card.theme_config as any).unboxingStyle, (card.theme_config as any).unboxStyle);
         // Defensive normalization: legacy / partial theme_config must never leave nested state null
         const savedTheme: any = card.theme_config;

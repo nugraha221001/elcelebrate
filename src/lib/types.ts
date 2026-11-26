@@ -24,7 +24,29 @@ export type ThematicUnboxStyle =
 
 export type AmbientEffectType = 'petals' | 'golden-sparkles' | 'hearts' | 'confetti-float' | 'starlight' | 'lanterns' | 'butterflies' | 'bokeh' | 'sparklers' | 'snowfall' | 'hearts-petals' | 'jasmine' | 'beras-kuning' | 'keraton-glow' | 'fireflies' | 'champagne-dust' | 'prism-glow' | 'sakura-drift' | 'floating-pearls' | 'aurora-mist' | 'none';
 
-export type CornerOrnamentType = 'none' | 'botanical' | 'keraton' | 'melati' | 'pucukrebung' | 'artdeco' | 'baroque' | 'diamond-frame' | 'celestial' | 'gunungan' | 'mandala';
+export type WeddingTemplateId =
+  | 'atelier-velvet'
+  | 'keraton-royal-maroon'
+  | 'melati-rose-garden'
+  | 'sunda-siger-ivory'
+  | 'kubah-zamrud-islami'
+  | 'minang-songket-emas';
+
+export type CornerOrnamentType =
+  | 'none'
+  | 'botanical'
+  | 'keraton'
+  | 'melati'
+  | 'pucukrebung'
+  | 'artdeco'
+  | 'baroque'
+  | 'diamond-frame'
+  | 'celestial'
+  | 'gunungan'
+  | 'mandala'
+  | 'batik-floral'
+  | 'songket'
+  | 'arabesque';
 
 /** Wedding-specific structured data stored inside ThemeConfig.weddingData */
 export interface WeddingEventDetail {
@@ -97,6 +119,7 @@ export interface InteractiveConfessionConfig {
 export type GreetingsOccasion = 'idul-fitri' | 'natal-tahun-baru' | 'imlek' | 'idul-adha' | 'waisak' | 'nyepi' | 'kemerdekaan' | 'hari-ibu-ayah' | 'get-well-soon' | 'general' | string;
 
 export interface ThemeConfig {
+  templateId?: WeddingTemplateId;
   primaryColor: string;
   secondaryColor: string;
   backgroundColor: string;

@@ -13,6 +13,12 @@ import {
   formatAccountHolder,
   buildGoogleCalendarUrl,
 } from '../../lib/wedding-formatters';
+import {
+  getWeddingTemplate,
+  getTemplateBackdropSvgDataUri,
+  renderTemplateDividerHtml,
+  getTemplateReadableHeadingColor,
+} from '../../lib/wedding-templates';
 
 export const prerender = false;
 
@@ -140,11 +146,76 @@ if (isDemoWedding || (typedCard.slug === 'demo-wedding' && isAkadInPast)) {
 const recipientParam = Astro.url.searchParams.get('to');
 const recipientName = recipientParam || typedCard.recipient_name;
 const guestName = recipientParam || 'Tamu Undangan';
-const unboxingStyle = (theme as any).unboxingStyle || theme.unboxStyle || 'gate-split';
+const isEmbed = Astro.url.searchParams.get('embed') === '1';
+
+const demoTemplateParam = isDemoWedding ? Astro.url.searchParams.get('template') : null;
+const activeTemplate = getWeddingTemplate(demoTemplateParam || theme.templateId);
+const isCustomTemplate = activeTemplate.id !== 'atelier-velvet';
+
+const effectivePrimaryColor = demoTemplateParam
+  ? activeTemplate.defaults.primaryColor
+  : (isCustomTemplate ? (rawTheme.primaryColor || activeTemplate.defaults.primaryColor) : theme.primaryColor);
+const effectiveSecondaryColor = demoTemplateParam
+  ? activeTemplate.defaults.secondaryColor
+  : (isCustomTemplate ? (rawTheme.secondaryColor || activeTemplate.defaults.secondaryColor) : theme.secondaryColor);
+const effectiveBgColor = demoTemplateParam
+  ? activeTemplate.defaults.backgroundColor
+  : (isCustomTemplate ? (rawTheme.backgroundColor || activeTemplate.defaults.backgroundColor) : theme.backgroundColor);
+const effectiveFontFamily = demoTemplateParam
+  ? (fontMap[activeTemplate.defaults.fontFamily] || fontFamily)
+  : (isCustomTemplate && !rawTheme.fontFamily ? (fontMap[activeTemplate.defaults.fontFamily] || fontFamily) : fontFamily);
+
+const unboxingStyle = demoTemplateParam
+  ? (activeTemplate.defaults.unboxingStyle || 'gate-split')
+  : ((theme as any).unboxingStyle || theme.unboxStyle || 'gate-split');
 const currentUnboxStyle = resolveUnboxingStyle(typedCard.category, (theme as any).unboxingStyle, theme.unboxStyle);
 const weddingHeaderTitle = (theme as any).weddingHeaderTitle || "Walimatul 'Urs";
-const cornerOrnament = isDemoWedding ? 'diamond-frame' : ((theme as any).cornerOrnament || (isWedding ? 'botanical' : 'none'));
-const isEmbed = Astro.url.searchParams.get('embed') === '1';
+const cornerOrnament = demoTemplateParam
+  ? activeTemplate.defaults.cornerOrnament
+  : (isDemoWedding
+      ? 'diamond-frame'
+      : ((theme as any).cornerOrnament || (isWedding ? activeTemplate.defaults.cornerOrnament : 'none')));
+
+const headingPrimaryColor = isCustomTemplate
+  ? getTemplateReadableHeadingColor(effectivePrimaryColor, effectiveSecondaryColor)
+  : effectivePrimaryColor;
+
+const templateBackdrop = isCustomTemplate && activeTemplate.patternStyle !== 'none'
+  ? getTemplateBackdropSvgDataUri(activeTemplate.patternStyle, effectiveSecondaryColor)
+  : null;
+const hasTemplateBackdrop = Boolean(
+  isCustomTemplate &&
+  (activeTemplate.assets?.backdropUrl || (templateBackdrop && templateBackdrop.image !== 'none'))
+);
+const templateBackdropStyle = activeTemplate.assets?.backdropUrl
+  ? `background-image: url('${activeTemplate.assets.backdropUrl}'); background-size: 280px auto; opacity: 0.14;`
+  : (templateBackdrop && templateBackdrop.image !== 'none'
+      ? `background-image: ${templateBackdrop.image}; background-size: ${templateBackdrop.size};`
+      : '');
+
+const templateDividerHtml = isCustomTemplate
+  ? renderTemplateDividerHtml(activeTemplate.dividerStyle, effectivePrimaryColor, effectiveSecondaryColor)
+  : '';
+
+const frameClass = !isCustomTemplate
+  ? ''
+  : activeTemplate.frameShape === 'arch-dome'
+    ? 'tpl-frame-arch-dome'
+    : activeTemplate.frameShape === 'arch-flat'
+      ? 'tpl-frame-arch-flat'
+      : activeTemplate.frameShape === 'medallion-ring'
+        ? 'tpl-frame-medallion'
+        : '';
+
+const cardVariantClass = !isCustomTemplate
+  ? ''
+  : activeTemplate.cardVariant === 'arch-maroon-veil'
+    ? 'tpl-card-arch-maroon-veil'
+    : activeTemplate.cardVariant === 'parchment-rose'
+      ? 'tpl-card-parchment-rose'
+      : activeTemplate.cardVariant === 'emerald-frosted'
+        ? 'tpl-card-emerald-frosted'
+        : '';
 
 const indonesianDateFormatter = new Intl.DateTimeFormat('id-ID', {
   weekday: 'long',
@@ -267,13 +338,15 @@ const occasionMetaMap: Record<string, { emoji: string; label: string }> = {
 };
 
 // Ambient effect resolution with smart defaults for love & greetings
-const resolvedAmbientEffect = (theme as any).ambientEffect && (theme as any).ambientEffect !== 'none'
-  ? (theme as any).ambientEffect
-  : (typedCard.category === 'love'
-      ? 'hearts-petals'
-      : (typedCard.category === 'greetings'
-          ? (occasionAmbientDefaults[theme.occasion || ''] || 'lanterns')
-          : 'none'));
+const resolvedAmbientEffect = demoTemplateParam && activeTemplate.defaults.ambientEffect
+  ? activeTemplate.defaults.ambientEffect
+  : ((theme as any).ambientEffect && (theme as any).ambientEffect !== 'none'
+      ? (theme as any).ambientEffect
+      : (typedCard.category === 'love'
+          ? 'hearts-petals'
+          : (typedCard.category === 'greetings'
+              ? (occasionAmbientDefaults[theme.occasion || ''] || 'lanterns')
+              : 'none')));
 
 const hasPasscode = Boolean(typedCard.category === 'love' && theme.passcode && theme.passcode.trim().length === 4);
 
@@ -378,10 +451,27 @@ const hasBirthdayAge = birthdayAge.length > 0;
     <!-- Wedding Cover (scroll-locked, 100dvh gatekeeper with grand cinematic unboxing) -->
     <div
       id="wedding-cover"
+      data-template={activeTemplate.id}
       data-unboxing-style={unboxingStyle}
       class={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden h-dvh ${unboxingStyle === 'curtain-lift' ? 'curtain-lift-mode' : ''} ${isEmbed ? 'hidden! pointer-events-none' : ''}`}
-      style={`font-family: ${fontFamily}; ${isEmbed ? 'display: none !important;' : ''}`}
+      style={`font-family: ${effectiveFontFamily}; ${isEmbed ? 'display: none !important;' : ''}`}
     >
+      <!-- Optional Nusantara Blurred Cover Scrim Backdrop -->
+      {isCustomTemplate && activeTemplate.coverBlurPx > 0 && typedCard.media_urls.length > 0 && (
+        <>
+          <img
+            src={resolveMediaUrl(typedCard.media_urls[0])}
+            alt=""
+            aria-hidden="true"
+            class="tpl-cover-blur absolute inset-0 h-full w-full object-cover opacity-55"
+          />
+          <div
+            class="pointer-events-none absolute inset-0"
+            style={`background: linear-gradient(180deg, ${effectiveBgColor}88 0%, ${effectiveBgColor}e6 100%);`}
+          ></div>
+        </>
+      )}
+
       <!-- Center Seam Gold Glow Line (Visual Depth & Seam Detailing - Gate Split Only) -->
       {unboxingStyle !== 'wax-seal' && (
         <div
@@ -393,8 +483,8 @@ const hasBirthdayAge = birthdayAge.length > 0;
       <!-- Grand Split Gate Panels with Physical Door Thickness -->
       <div
         id="cover-gate-left"
-        class={`cover-gate cover-gate-left absolute inset-y-0 left-0 w-1/2 overflow-hidden pointer-events-none ${unboxingStyle === 'wax-seal' ? 'shadow-none border-none' : 'border-r border-[#f5c563]/40'}`}
-        style={`background: linear-gradient(135deg, ${theme.backgroundColor}, ${theme.primaryColor}22, ${theme.backgroundColor});`}
+        class={`cover-gate cover-gate-left absolute inset-y-0 left-0 w-1/2 overflow-hidden pointer-events-none ${isCustomTemplate && activeTemplate.coverBlurPx > 0 ? 'opacity-75' : ''} ${unboxingStyle === 'wax-seal' ? 'shadow-none border-none' : 'border-r border-[#f5c563]/40'}`}
+        style={`background: linear-gradient(135deg, ${effectiveBgColor}, ${effectivePrimaryColor}22, ${effectiveBgColor});`}
       >
         {unboxingStyle !== 'wax-seal' && (
           <div class="absolute inset-y-0 right-0 w-24 opacity-25 pointer-events-none bg-linear-to-l from-[#f5c563]/30 via-amber-300/10 to-transparent"></div>
@@ -403,8 +493,8 @@ const hasBirthdayAge = birthdayAge.length > 0;
 
       <div
         id="cover-gate-right"
-        class={`cover-gate cover-gate-right absolute inset-y-0 right-0 w-1/2 overflow-hidden pointer-events-none ${unboxingStyle === 'wax-seal' ? 'shadow-none border-none' : 'border-l border-[#f5c563]/40'}`}
-        style={`background: linear-gradient(225deg, ${theme.backgroundColor}, ${theme.secondaryColor}22, ${theme.backgroundColor});`}
+        class={`cover-gate cover-gate-right absolute inset-y-0 right-0 w-1/2 overflow-hidden pointer-events-none ${isCustomTemplate && activeTemplate.coverBlurPx > 0 ? 'opacity-75' : ''} ${unboxingStyle === 'wax-seal' ? 'shadow-none border-none' : 'border-l border-[#f5c563]/40'}`}
+        style={`background: linear-gradient(225deg, ${effectiveBgColor}, ${effectiveSecondaryColor}22, ${effectiveBgColor});`}
       >
         {unboxingStyle !== 'wax-seal' && (
           <div class="absolute inset-y-0 left-0 w-24 opacity-25 pointer-events-none bg-linear-to-r from-[#f5c563]/30 via-amber-300/10 to-transparent"></div>
@@ -421,9 +511,9 @@ const hasBirthdayAge = birthdayAge.length > 0;
             <svg class="w-full h-full drop-shadow-md" viewBox="0 0 600 120" preserveAspectRatio="none">
               <defs>
                 <linearGradient id="flap-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color={theme.backgroundColor} stop-opacity="0.95" />
-                  <stop offset="60%" stop-color={theme.primaryColor} stop-opacity="0.25" />
-                  <stop offset="100%" stop-color={theme.primaryColor} stop-opacity="0.45" />
+                  <stop offset="0%" stop-color={effectiveBgColor} stop-opacity="0.95" />
+                  <stop offset="60%" stop-color={effectivePrimaryColor} stop-opacity="0.25" />
+                  <stop offset="100%" stop-color={effectivePrimaryColor} stop-opacity="0.45" />
                 </linearGradient>
               </defs>
               <polygon points="0,0 600,0 300,115" fill="url(#flap-grad)" stroke="#f5c563" stroke-opacity="0.35" stroke-width="1.2" />
@@ -438,21 +528,21 @@ const hasBirthdayAge = birthdayAge.length > 0;
       <div
         id="cover-backdrop"
         class="absolute inset-0 pointer-events-none transition-opacity duration-1000"
-        style={`background: radial-gradient(circle at center, transparent 30%, ${theme.backgroundColor} 90%);`}
+        style={`background: radial-gradient(circle at center, transparent 30%, ${effectiveBgColor} 90%);`}
       ></div>
 
       <!-- Decorative particles -->
       <div class="absolute inset-0 overflow-hidden pointer-events-none">
-        <div class="absolute top-10 left-10 w-2 h-2 rounded-full animate-pulse" style={`background: ${theme.primaryColor}40;`}></div>
-        <div class="absolute top-20 right-16 w-1.5 h-1.5 rounded-full animate-pulse" style={`background: ${theme.secondaryColor}50; animation-delay: 0.5s;`}></div>
-        <div class="absolute bottom-32 left-20 w-1 h-1 rounded-full animate-pulse" style={`background: ${theme.primaryColor}30; animation-delay: 1s;`}></div>
-        <div class="absolute top-1/3 right-8 w-2.5 h-2.5 rounded-full animate-pulse" style={`background: ${theme.secondaryColor}25; animation-delay: 1.5s;`}></div>
+        <div class="absolute top-10 left-10 w-2 h-2 rounded-full animate-pulse" style={`background: ${effectivePrimaryColor}40;`}></div>
+        <div class="absolute top-20 right-16 w-1.5 h-1.5 rounded-full animate-pulse" style={`background: ${effectiveSecondaryColor}50; animation-delay: 0.5s;`}></div>
+        <div class="absolute bottom-32 left-20 w-1 h-1 rounded-full animate-pulse" style={`background: ${effectivePrimaryColor}30; animation-delay: 1s;`}></div>
+        <div class="absolute top-1/3 right-8 w-2.5 h-2.5 rounded-full animate-pulse" style={`background: ${effectiveSecondaryColor}25; animation-delay: 1.5s;`}></div>
       </div>
 
       <div id="wedding-cover-content" class="text-center px-6 relative z-20 max-w-lg transition-all duration-700">
         <!-- Hero couple portrait on cover or ornament -->
         {typedCard.media_urls.length > 0 ? (
-          <div class="relative mx-auto mb-4 h-36 w-28 sm:h-44 sm:w-34 overflow-hidden rounded-t-full border-2 border-amber-300/40 shadow-2xl shadow-amber-500/10 ring-4 ring-white/10 bg-black/20">
+          <div class={`relative mx-auto mb-4 overflow-hidden shadow-2xl shadow-amber-500/10 ring-4 ring-white/10 bg-black/20 ${isCustomTemplate && frameClass ? (activeTemplate.frameShape === 'medallion-ring' ? `h-32 w-32 sm:h-36 sm:w-36 ${frameClass} elc-medallion-pulse` : `h-36 w-28 sm:h-44 sm:w-34 ${frameClass}`) : 'h-36 w-28 sm:h-44 sm:w-34 rounded-t-full border-2 border-amber-300/40'}`}>
             <img
               id="cover-hero-img"
               src={resolveMediaUrl(typedCard.media_urls[0])}
@@ -465,13 +555,13 @@ const hasBirthdayAge = birthdayAge.length > 0;
           <div class="text-5xl mb-4 animate-bounce" style="animation-duration: 3s;">💍</div>
         )}
 
-        <p class="text-xs uppercase tracking-[0.3em] text-surface-400 mb-2" style={`font-family: ${fontFamily};`}>{weddingHeaderTitle}</p>
+        <p class="text-xs uppercase tracking-[0.3em] text-surface-400 mb-2" style={`font-family: ${effectiveFontFamily};`}>{weddingHeaderTitle}</p>
 
-        <h1 class="text-3xl sm:text-4xl font-bold mb-1 wrap-anywhere max-w-full" style={`color: ${theme.primaryColor}; font-family: ${fontFamily};`}>
+        <h1 class="text-3xl sm:text-4xl font-bold mb-1 wrap-anywhere max-w-full" style={`color: ${headingPrimaryColor}; font-family: ${effectiveFontFamily};`}>
           {weddingData.bride.nickname || weddingData.bride.fullName}
         </h1>
-        <p class="text-2xl sm:text-3xl font-light text-surface-300 my-0.5" style={`font-family: ${fontFamily};`}>&</p>
-        <h1 class="text-3xl sm:text-4xl font-bold mb-4 wrap-anywhere max-w-full" style={`color: ${theme.secondaryColor}; font-family: ${fontFamily};`}>
+        <p class="text-2xl sm:text-3xl font-light text-surface-300 my-0.5" style={`font-family: ${effectiveFontFamily};`}>&</p>
+        <h1 class="text-3xl sm:text-4xl font-bold mb-4 wrap-anywhere max-w-full" style={`color: ${effectiveSecondaryColor}; font-family: ${effectiveFontFamily};`}>
           {weddingData.groom.nickname || weddingData.groom.fullName}
         </h1>
 
@@ -482,7 +572,7 @@ const hasBirthdayAge = birthdayAge.length > 0;
         </div>
 
         {weddingData.akadEvent.date && (
-          <p class="text-sm text-surface-400 mb-4" style={`font-family: ${fontFamily};`}>
+          <p class="text-sm text-surface-400 mb-4" style={`font-family: ${effectiveFontFamily};`}>
             {formatIndonesianScheduleDate(weddingData.akadEvent.date)}
           </p>
         )}
@@ -507,7 +597,7 @@ const hasBirthdayAge = birthdayAge.length > 0;
           <button
             id="wedding-cover-btn"
             class="group inline-flex items-center gap-2.5 rounded-full px-8 py-3.5 text-sm font-semibold text-white shadow-xl transition-all duration-300 hover:scale-105 hover:shadow-2xl active:scale-[0.98] cursor-pointer"
-            style={`background: linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor}); box-shadow: 0 8px 32px ${theme.primaryColor}40;`}
+            style={`background: linear-gradient(135deg, ${effectivePrimaryColor}, ${effectiveSecondaryColor}); box-shadow: 0 8px 32px ${effectivePrimaryColor}40;`}
           >
             <span>Buka Undangan</span>
             <span class="text-lg transition-transform duration-300 group-hover:translate-x-0.5">{unboxingStyle === 'curtain-lift' ? '✨' : '🏛️'}</span>
@@ -526,9 +616,18 @@ const hasBirthdayAge = birthdayAge.length > 0;
     <!-- Wedding Content (hidden until cover is dismissed) -->
     <main
       id="wedding-content"
+      data-template={activeTemplate.id}
       class={`${isEmbed ? '' : 'hidden '}min-h-dvh relative`}
-      style={`--primary: ${theme.primaryColor}; --secondary: ${theme.secondaryColor}; background: ${theme.backgroundColor}; background-image: ${bgPattern}; background-size: ${bgPatternSize}; font-family: ${fontFamily};`}
+      style={`--primary: ${effectivePrimaryColor}; --secondary: ${effectiveSecondaryColor}; background: ${effectiveBgColor}; background-image: ${bgPattern}; background-size: ${bgPatternSize}; font-family: ${effectiveFontFamily};`}
     >
+      {hasTemplateBackdrop && (
+        <div
+          class="tpl-backdrop-fixed pointer-events-none"
+          aria-hidden="true"
+          style={templateBackdropStyle}
+        ></div>
+      )}
+
       <!-- Confetti Canvas -->
       <canvas id="confetti-canvas" class="pointer-events-none fixed inset-0 z-(--z-confetti)" style="width:100%;height:100%;"></canvas>
 
@@ -538,8 +637,11 @@ const hasBirthdayAge = birthdayAge.length > 0;
       <!-- ── Customizable Corner Ornaments (Indonesian Luxury Standard) ── -->
       <CornerOrnaments
         ornament={cornerOrnament}
-        primaryColor={theme.primaryColor}
-        secondaryColor={theme.secondaryColor}
+        primaryColor={effectivePrimaryColor}
+        secondaryColor={effectiveSecondaryColor}
+        sway={activeTemplate.swayOrnaments}
+        customCornerPrimaryUrl={activeTemplate.assets?.cornerPrimaryUrl}
+        customCornerSecondaryUrl={activeTemplate.assets?.cornerSecondaryUrl}
       />
 
       <!-- ── Dynamic Vinyl Music Widget ── -->
@@ -549,8 +651,8 @@ const hasBirthdayAge = birthdayAge.length > 0;
           <div id="music-notes-container" class="pointer-events-none fixed z-47" style="bottom: 4.25rem; right: 1.25rem; width: 3rem; height: 5rem; overflow: visible;" aria-hidden="true"></div>
           <button
             id="audio-toggle"
-            class="music-disc"
-            style={`background: linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor});`}
+            class={`music-disc ${isCustomTemplate ? 'elc-vinyl-enabled' : ''}`}
+            style={`background: linear-gradient(135deg, ${effectivePrimaryColor}, ${effectiveSecondaryColor});`}
             aria-label="Toggle music"
           >
             <div class="disc-inner">
@@ -577,12 +679,12 @@ const hasBirthdayAge = birthdayAge.length > 0;
         <a href="#doa" title="Buku Tamu & Doa Restu">💬</a>
       </nav>
 
-      <div class="mx-auto max-w-4xl px-4">
+      <div class="mx-auto max-w-4xl px-4 relative z-10">
 
         <!-- ── Hero Couple Banner with Ken Burns Zoom ── -->
         {typedCard.media_urls.length > 0 && (
           <div class="wedding-reveal reveal-hero pt-10 sm:pt-14 pb-4 text-center">
-            <div class="relative mx-auto max-w-sm sm:max-w-md overflow-hidden rounded-t-[120px] rounded-b-3xl border-2 border-amber-300/40 shadow-2xl shadow-amber-500/10 bg-white/5 backdrop-blur-xs ring-4 ring-white/10">
+            <div class={`relative mx-auto max-w-sm sm:max-w-md overflow-hidden shadow-2xl shadow-amber-500/10 bg-white/5 backdrop-blur-xs ring-4 ring-white/10 ${isCustomTemplate && frameClass ? frameClass : 'rounded-t-[120px] rounded-b-3xl border-2 border-amber-300/40'}`}>
               <div class="aspect-4/5 sm:aspect-3/4 w-full overflow-hidden">
                 <img
                   id="hero-couple-img"
@@ -607,14 +709,14 @@ const hasBirthdayAge = birthdayAge.length > 0;
           <span id="couple" class="sr-only"></span>
         {weddingData.openingGreeting ? (
           <div class="wedding-reveal reveal-heading text-center mb-8">
-            <p class="text-slate-100 font-normal leading-relaxed text-center max-w-lg mx-auto drop-shadow-xs italic whitespace-pre-line text-sm sm:text-base" style={`font-family: ${fontFamily};`}>
+            <p class="text-slate-100 font-normal leading-relaxed text-center max-w-lg mx-auto drop-shadow-xs italic whitespace-pre-line text-sm sm:text-base" style={`font-family: ${effectiveFontFamily};`}>
               {weddingData.openingGreeting}
             </p>
             <div class="champagne-divider"></div>
           </div>
         ) : (
           <div class="wedding-reveal reveal-heading text-center mb-8">
-            <p class="text-xs md:text-sm font-semibold tracking-[0.25em] text-slate-300 uppercase" style={`font-family: ${fontFamily};`}>
+            <p class="text-xs md:text-sm font-semibold tracking-[0.25em] text-slate-300 uppercase" style={`font-family: ${effectiveFontFamily};`}>
               Bismillahirrahmanirrahim
             </p>
             <div class="champagne-divider"></div>
@@ -625,11 +727,17 @@ const hasBirthdayAge = birthdayAge.length > 0;
             <!-- Bride -->
             <div class="wedding-reveal reveal-portrait portrait-bride text-center flex-1 max-w-50">
               {(typedCard.media_urls[1] || typedCard.media_urls[0]) && (
-                <div class="mx-auto mb-4 h-36 w-36 overflow-hidden rounded-full border-4 shadow-lg ring-2 ring-amber-300/30" style={`border-color: ${theme.primaryColor}40;`}>
+                <div
+                  class={`mx-auto mb-4 relative overflow-hidden shadow-lg ${!isCustomTemplate || !frameClass ? 'h-36 w-36 rounded-full border-4 ring-2 ring-amber-300/30' : (activeTemplate.frameShape === 'medallion-ring' ? `h-36 w-36 ${frameClass} elc-medallion-pulse` : `h-44 w-36 ${frameClass}`)}`}
+                  style={!isCustomTemplate || !frameClass ? `border-color: ${effectivePrimaryColor}40;` : undefined}
+                >
                   <img src={resolveMediaUrl(typedCard.media_urls[1] || typedCard.media_urls[0])} alt={weddingData.bride.fullName} class="h-full w-full object-cover" />
+                  {isCustomTemplate && activeTemplate.assets?.wreathOverlayUrl && (
+                    <img src={activeTemplate.assets.wreathOverlayUrl} alt="" aria-hidden="true" class="pointer-events-none select-none absolute inset-0 h-full w-full object-contain" />
+                  )}
                 </div>
               )}
-              <h2 class="text-xl font-bold" style={`color: ${theme.primaryColor}; font-family: ${fontFamily};`}>
+              <h2 class="text-xl font-bold" style={`color: ${headingPrimaryColor}; font-family: ${effectiveFontFamily};`}>
                 {weddingData.bride.fullName}
               </h2>
               {brideParentsLabel && (
@@ -638,16 +746,22 @@ const hasBirthdayAge = birthdayAge.length > 0;
             </div>
 
             <!-- Separator -->
-            <div class="wedding-reveal reveal-portrait portrait-sep text-4xl font-light" style={`color: ${theme.secondaryColor}60; font-family: ${fontFamily};`}>&</div>
+            <div class="wedding-reveal reveal-portrait portrait-sep text-4xl font-light" style={`color: ${effectiveSecondaryColor}90; font-family: ${effectiveFontFamily};`}>&</div>
 
             <!-- Groom -->
             <div class="wedding-reveal reveal-portrait portrait-groom text-center flex-1 max-w-50">
               {typedCard.media_urls[2] && (
-                <div class="mx-auto mb-4 h-36 w-36 overflow-hidden rounded-full border-4 shadow-lg ring-2 ring-amber-300/30" style={`border-color: ${theme.secondaryColor}40;`}>
+                <div
+                  class={`mx-auto mb-4 relative overflow-hidden shadow-lg ${!isCustomTemplate || !frameClass ? 'h-36 w-36 rounded-full border-4 ring-2 ring-amber-300/30' : (activeTemplate.frameShape === 'medallion-ring' ? `h-36 w-36 ${frameClass} elc-medallion-pulse` : `h-44 w-36 ${frameClass}`)}`}
+                  style={!isCustomTemplate || !frameClass ? `border-color: ${effectiveSecondaryColor}40;` : undefined}
+                >
                   <img src={resolveMediaUrl(typedCard.media_urls[2])} alt={weddingData.groom.fullName} class="h-full w-full object-cover" />
+                  {isCustomTemplate && activeTemplate.assets?.wreathOverlayUrl && (
+                    <img src={activeTemplate.assets.wreathOverlayUrl} alt="" aria-hidden="true" class="pointer-events-none select-none absolute inset-0 h-full w-full object-contain" />
+                  )}
                 </div>
               )}
-              <h2 class="text-xl font-bold" style={`color: ${theme.secondaryColor}; font-family: ${fontFamily};`}>
+              <h2 class="text-xl font-bold" style={`color: ${effectiveSecondaryColor}; font-family: ${effectiveFontFamily};`}>
                 {weddingData.groom.fullName}
               </h2>
               {groomParentsLabel && (
@@ -657,16 +771,20 @@ const hasBirthdayAge = birthdayAge.length > 0;
           </div>
         </section>
 
+        {isCustomTemplate && templateDividerHtml && (
+          <div class="my-4 pointer-events-none" set:html={templateDividerHtml}></div>
+        )}
+
         <!-- ── Sacred Quote / Ayat Suci ── -->
         {weddingData.sacredQuote?.quote && weddingData.sacredQuote?.enabled !== false && (
           <section class="py-8 sm:py-12 max-w-2xl mx-auto overflow-hidden px-4">
             <div
-              class="wedding-reveal reveal-card relative rounded-2xl p-6 sm:p-8 text-center max-w-full overflow-hidden border border-[#f5c563]/30 backdrop-blur-md shadow-lg"
-              style={`background: ${theme.primaryColor}08;`}
+              class={`wedding-reveal reveal-card relative rounded-2xl p-6 sm:p-8 text-center max-w-full overflow-hidden border border-[#f5c563]/30 backdrop-blur-md shadow-lg ${cardVariantClass}`}
+              style={isCustomTemplate ? undefined : `background: ${effectivePrimaryColor}08;`}
             >
               <div class="pointer-events-none absolute inset-2 rounded-xl border border-[#f5c563]/20" aria-hidden="true"></div>
               <div class="relative z-10">
-                <p class="text-slate-100 font-serif italic text-sm md:text-base leading-relaxed max-w-lg mx-auto whitespace-pre-line" style={`font-family: ${fontFamily};`}>
+                <p class="text-slate-100 font-serif italic text-sm md:text-base leading-relaxed max-w-lg mx-auto whitespace-pre-line" style={`font-family: ${effectiveFontFamily};`}>
                   "{weddingData.sacredQuote.quote}"
                 </p>
                 <div class="champagne-divider my-3"></div>
@@ -696,7 +814,7 @@ const hasBirthdayAge = birthdayAge.length > 0;
         <section class="py-8 sm:py-12 max-w-2xl mx-auto overflow-hidden px-4">
           <!-- Royal Double-Bordered Glass Card -->
           <div
-            class="wedding-reveal reveal-card wedding-shimmer-card bg-linear-to-b from-[#1b1728]/90 to-[#120f1d]/90 border border-[#f5c563]/30 rounded-2xl p-6 sm:p-8 relative overflow-hidden backdrop-blur-md shadow-2xl"
+            class={`wedding-reveal reveal-card wedding-shimmer-card border border-[#f5c563]/30 rounded-2xl p-6 sm:p-8 relative overflow-hidden backdrop-blur-md shadow-2xl ${isCustomTemplate ? cardVariantClass : 'bg-linear-to-b from-[#1b1728]/90 to-[#120f1d]/90'}`}
           >
             <!-- Inner Decorative Inset Ring -->
             <div class="pointer-events-none absolute inset-2.5 sm:inset-3 rounded-xl ring-1 ring-inset ring-[#f5c563]/15 z-0" aria-hidden="true"></div>
@@ -710,7 +828,7 @@ const hasBirthdayAge = birthdayAge.length > 0;
 
             <!-- Formal Section Header Inside Card -->
             <div class="relative z-10 text-center mb-5 sm:mb-6">
-              <h2 class="font-serif text-lg sm:text-xl font-bold tracking-wider text-[#f5c563] drop-shadow-[0_0_12px_rgba(245,197,99,0.35)]">
+              <h2 class="font-serif text-lg sm:text-xl font-bold tracking-wider drop-shadow-[0_0_12px_rgba(245,197,99,0.35)]" style={`color: ${isCustomTemplate ? effectiveSecondaryColor : '#f5c563'};`}>
                 Untaian Harapan & Doa
               </h2>
               <div class="champagne-divider mt-2"></div>
@@ -720,7 +838,7 @@ const hasBirthdayAge = birthdayAge.length > 0;
             <div class="relative z-10">
               <p
                 class="wrap-anywhere whitespace-pre-wrap max-w-full overflow-hidden font-serif italic text-sm md:text-base leading-relaxed font-light text-white/90 text-center tracking-wide"
-                style={`font-family: ${fontFamily};`}
+                style={`font-family: ${effectiveFontFamily};`}
               >
                 {typedCard.message}
               </p>
@@ -744,14 +862,14 @@ const hasBirthdayAge = birthdayAge.length > 0;
         {weddingData.loveStory && (
           <section id="love-story" class="pb-28 sm:pb-32 max-w-2xl mx-auto overflow-hidden px-4 scroll-mt-24">
             <div
-              class="wedding-reveal reveal-card rounded-2xl p-6 sm:p-8 text-center w-full max-w-lg mx-auto overflow-hidden border border-white/10 backdrop-blur-md"
-              style={`background: ${theme.primaryColor}08;`}
+              class={`wedding-reveal reveal-card rounded-2xl p-6 sm:p-8 text-center w-full max-w-lg mx-auto overflow-hidden border border-white/10 backdrop-blur-md ${cardVariantClass}`}
+              style={isCustomTemplate ? undefined : `background: ${effectivePrimaryColor}08;`}
             >
-              <div class="text-4xl mb-4" style={`color: ${theme.primaryColor}30;`}>❝</div>
-              <p class="text-slate-100 font-normal leading-relaxed text-center max-w-lg mx-auto drop-shadow-xs italic wrap-anywhere whitespace-pre-wrap overflow-hidden text-sm md:text-base" style={`font-family: ${fontFamily};`}>
+              <div class="text-4xl mb-4" style={`color: ${headingPrimaryColor}50;`}>❝</div>
+              <p class="text-slate-100 font-normal leading-relaxed text-center max-w-lg mx-auto drop-shadow-xs italic wrap-anywhere whitespace-pre-wrap overflow-hidden text-sm md:text-base" style={`font-family: ${effectiveFontFamily};`}>
                 {weddingData.loveStory}
               </p>
-              <div class="text-4xl mt-4" style={`color: ${theme.primaryColor}30;`}>❞</div>
+              <div class="text-4xl mt-4" style={`color: ${headingPrimaryColor}50;`}>❞</div>
             </div>
           </section>
         )}
@@ -775,7 +893,7 @@ const hasBirthdayAge = birthdayAge.length > 0;
                       ✨
                     </div>
                     <div
-                      class="wedding-reveal reveal-card rounded-2xl p-4 sm:p-5 border border-white/10 bg-white/5 backdrop-blur-md overflow-hidden"
+                      class={`wedding-reveal reveal-card rounded-2xl p-4 sm:p-5 border border-white/10 backdrop-blur-md overflow-hidden ${isCustomTemplate ? cardVariantClass : 'bg-white/5'}`}
                       style={`transition-delay: ${idx * 120}ms;`}
                     >
                       {item.year && (
@@ -817,8 +935,8 @@ const hasBirthdayAge = birthdayAge.length > 0;
                 {['Hari', 'Jam', 'Menit', 'Detik'].map((unit, idx) => (
                   <div class="wedding-reveal reveal-countdown flex flex-col items-center" style={`transition-delay: ${idx * 80}ms;`}>
                     <div
-                      class="countdown-box flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 backdrop-blur-md text-2xl font-bold text-white sm:h-20 sm:w-20 sm:text-3xl"
-                      style={`background: linear-gradient(135deg, ${theme.primaryColor}40, ${theme.secondaryColor}30);`}
+                      class={`countdown-box flex h-16 w-16 items-center justify-center border border-white/10 backdrop-blur-md text-2xl font-bold text-white sm:h-20 sm:w-20 sm:text-3xl ${isCustomTemplate && activeTemplate.frameShape === 'medallion-ring' ? 'rounded-full' : 'rounded-2xl'}`}
+                      style={`background: linear-gradient(135deg, ${effectivePrimaryColor}45, ${effectiveSecondaryColor}30);`}
                       data-countdown={['days', 'hours', 'minutes', 'seconds'][idx]}
                     >
                       {isDemoWedding ? (idx === 0 ? '30' : '00') : '--'}
@@ -831,6 +949,10 @@ const hasBirthdayAge = birthdayAge.length > 0;
           </section>
         )}
 
+        {isCustomTemplate && templateDividerHtml && (
+          <div class="my-4 pointer-events-none" set:html={templateDividerHtml}></div>
+        )}
+
         <!-- ── Event Schedule ── -->
         <section id="acara" class="pb-28 sm:pb-32 max-w-2xl mx-auto scroll-mt-24">
           <span id="event" class="sr-only"></span>
@@ -841,10 +963,13 @@ const hasBirthdayAge = birthdayAge.length > 0;
 
           <div class="space-y-4">
             <!-- Akad -->
-            <div class="wedding-reveal reveal-card reveal-card-akad rounded-2xl p-5 sm:p-6 border border-white/10 backdrop-blur-md overflow-hidden" style={`background: ${theme.primaryColor}08;`}>
+            <div
+              class={`wedding-reveal reveal-card reveal-card-akad rounded-2xl p-5 sm:p-6 border border-white/10 backdrop-blur-md overflow-hidden ${cardVariantClass}`}
+              style={isCustomTemplate ? undefined : `background: ${effectivePrimaryColor}08;`}
+            >
               <div class="flex items-center gap-2 mb-3">
                 <span class="text-lg">🕌</span>
-                <h3 class="text-base font-semibold" style={`color: ${theme.primaryColor};`}>Akad Nikah</h3>
+                <h3 class="text-base font-semibold" style={`color: ${headingPrimaryColor};`}>Akad Nikah</h3>
               </div>
               <div class="space-y-1.5 text-sm">
                 {weddingData.akadEvent.date && (
@@ -867,7 +992,7 @@ const hasBirthdayAge = birthdayAge.length > 0;
                     target="_blank"
                     rel="noopener noreferrer"
                     class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-medium text-white transition-all hover:brightness-110 active:scale-95"
-                    style={`background: ${theme.primaryColor};`}
+                    style={`background: ${effectivePrimaryColor};`}
                   >
                     <span>📍</span> Buka Google Maps
                   </a>
@@ -892,10 +1017,13 @@ const hasBirthdayAge = birthdayAge.length > 0;
 
             <!-- Resepsi -->
             {(weddingData.receptionEvent.date || weddingData.receptionEvent.venue) && (
-              <div class="wedding-reveal reveal-card reveal-card-resepsi rounded-2xl p-5 sm:p-6 border border-white/10 backdrop-blur-md overflow-hidden" style={`background: ${theme.secondaryColor}08;`}>
+              <div
+                class={`wedding-reveal reveal-card reveal-card-resepsi rounded-2xl p-5 sm:p-6 border border-white/10 backdrop-blur-md overflow-hidden ${cardVariantClass}`}
+                style={isCustomTemplate ? undefined : `background: ${effectiveSecondaryColor}08;`}
+              >
                 <div class="flex items-center gap-2 mb-3">
                   <span class="text-lg">🎉</span>
-                  <h3 class="text-base font-semibold" style={`color: ${theme.secondaryColor};`}>Resepsi</h3>
+                  <h3 class="text-base font-semibold" style={`color: ${effectiveSecondaryColor};`}>Resepsi</h3>
                 </div>
                 <div class="space-y-1.5 text-sm">
                   {weddingData.receptionEvent.date && (
@@ -918,7 +1046,7 @@ const hasBirthdayAge = birthdayAge.length > 0;
                       target="_blank"
                       rel="noopener noreferrer"
                       class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-medium text-white transition-all hover:brightness-110 active:scale-95"
-                      style={`background: ${theme.secondaryColor};`}
+                      style={`background: ${effectiveSecondaryColor};`}
                     >
                       <span>📍</span> Buka Google Maps
                     </a>
@@ -945,11 +1073,11 @@ const hasBirthdayAge = birthdayAge.length > 0;
             <!-- Unduh Mantu -->
             {weddingData.unduhMantu?.enabled && (
               <div
-                class="wedding-reveal reveal-card reveal-card-unduh border border-white/10 bg-white/5 backdrop-blur-md rounded-2xl p-5 sm:p-6 overflow-hidden"
+                class={`wedding-reveal reveal-card reveal-card-unduh border border-white/10 backdrop-blur-md rounded-2xl p-5 sm:p-6 overflow-hidden ${isCustomTemplate ? cardVariantClass : 'bg-white/5'}`}
               >
                 <div class="flex items-center gap-2 mb-3">
                   <span class="text-lg">🏡</span>
-                  <h3 class="text-base font-semibold" style={`color: ${theme.primaryColor};`}>
+                  <h3 class="text-base font-semibold" style={`color: ${headingPrimaryColor};`}>
                     {weddingData.unduhMantu.title || 'Unduh Mantu'}
                   </h3>
                 </div>
@@ -974,7 +1102,7 @@ const hasBirthdayAge = birthdayAge.length > 0;
                       target="_blank"
                       rel="noopener noreferrer"
                       class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-medium text-white transition-all hover:brightness-110 active:scale-95"
-                      style={`background: ${theme.primaryColor};`}
+                      style={`background: ${effectivePrimaryColor};`}
                     >
                       <span>📍</span> Buka Google Maps
                     </a>
@@ -1003,7 +1131,7 @@ const hasBirthdayAge = birthdayAge.length > 0;
         <!-- ── Panduan Dresscode ── -->
         {weddingData.dresscode?.enabled && ((Array.isArray(weddingData.dresscode.colors) && weddingData.dresscode.colors.length > 0) || weddingData.dresscode.note) && (
           <section id="dresscode" class="pb-28 sm:pb-32 max-w-2xl mx-auto px-4 scroll-mt-24">
-            <div class="wedding-reveal reveal-card rounded-2xl p-6 sm:p-8 text-center border border-white/10 bg-white/5 backdrop-blur-md overflow-hidden">
+            <div class={`wedding-reveal reveal-card rounded-2xl p-6 sm:p-8 text-center border border-white/10 backdrop-blur-md overflow-hidden ${isCustomTemplate ? cardVariantClass : 'bg-white/5'}`}>
               <div class="flex items-center justify-center gap-2 mb-2">
                 <span class="text-xl">👗</span>
                 <h2 class="text-xs md:text-sm font-semibold tracking-[0.25em] text-rose-300 uppercase">
@@ -1095,6 +1223,10 @@ const hasBirthdayAge = birthdayAge.length > 0;
           </section>
         )}
 
+        {isCustomTemplate && templateDividerHtml && (
+          <div class="my-4 pointer-events-none" set:html={templateDividerHtml}></div>
+        )}
+
         <!-- ── Digital Envelope (Amplop Digital) ── -->
         {(weddingData.digitalEnvelope.bankName || weddingData.digitalEnvelope.accountNumber) && (
           <section id="amplop" class="pb-28 sm:pb-32 max-w-2xl mx-auto px-4 scroll-mt-24">
@@ -1104,8 +1236,8 @@ const hasBirthdayAge = birthdayAge.length > 0;
               <div class="champagne-divider"></div>
             </div>
             <div
-              class="wedding-reveal reveal-card reveal-blur-card rounded-2xl p-5 sm:p-6 text-center border border-white/10 backdrop-blur-md overflow-hidden"
-              style={`background: linear-gradient(135deg, ${theme.primaryColor}10, ${theme.secondaryColor}08);`}
+              class={`wedding-reveal reveal-card reveal-blur-card rounded-2xl p-5 sm:p-6 text-center border border-white/10 backdrop-blur-md overflow-hidden ${cardVariantClass}`}
+              style={isCustomTemplate ? undefined : `background: linear-gradient(135deg, ${effectivePrimaryColor}10, ${effectiveSecondaryColor}08);`}
             >
               {weddingData.digitalEnvelope.bankName && (
                 <p class="text-sm font-semibold text-slate-100 mb-1">{weddingData.digitalEnvelope.bankName}</p>
@@ -1121,7 +1253,7 @@ const hasBirthdayAge = birthdayAge.length > 0;
               <button
                 id="copy-account-btn"
                 class="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110 active:scale-[0.97] cursor-pointer"
-                style={`background: linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor});`}
+                style={`background: linear-gradient(135deg, ${effectivePrimaryColor}, ${effectiveSecondaryColor});`}
               >
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
@@ -1150,7 +1282,7 @@ const hasBirthdayAge = birthdayAge.length > 0;
             <section class="py-8 sm:py-12 max-w-2xl mx-auto px-4">
               <!-- Royal Double-Bordered Glass Card with Corner Flourishes -->
               <div
-                class="wedding-reveal reveal-card wedding-shimmer-card bg-linear-to-b from-[#1b1728]/90 to-[#120f1d]/90 border border-[#f5c563]/30 rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden backdrop-blur-md shadow-2xl"
+                class={`wedding-reveal reveal-card wedding-shimmer-card border border-[#f5c563]/30 rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden backdrop-blur-md shadow-2xl ${isCustomTemplate ? cardVariantClass : 'bg-linear-to-b from-[#1b1728]/90 to-[#120f1d]/90'}`}
               >
                 <!-- Inner Decorative Inset Ring -->
                 <div class="pointer-events-none absolute inset-2.5 sm:inset-3 rounded-xl ring-1 ring-inset ring-[#f5c563]/15 z-0" aria-hidden="true"></div>
@@ -1251,7 +1383,7 @@ const hasBirthdayAge = birthdayAge.length > 0;
           <!-- Submit Wish Form with RSVP -->
           <form
             id="wish-form"
-            class="wedding-reveal reveal-card reveal-blur-card space-y-3.5 p-5 sm:p-6 rounded-2xl bg-[#181522]/80 border border-white/10 backdrop-blur-md overflow-hidden mb-8"
+            class={`wedding-reveal reveal-card reveal-blur-card space-y-3.5 p-5 sm:p-6 rounded-2xl border border-white/10 backdrop-blur-md overflow-hidden mb-8 ${isCustomTemplate ? cardVariantClass : 'bg-[#181522]/80'}`}
           >
             <input
               type="text"
@@ -1308,8 +1440,8 @@ const hasBirthdayAge = birthdayAge.length > 0;
           <div id="wishes-container" class="space-y-3 max-w-full overflow-hidden">
             {typedWishes.map((wish, index) => (
               <div
-                class="wedding-reveal reveal-card reveal-blur-card rounded-2xl border border-white/10 backdrop-blur-md overflow-hidden p-4 sm:p-5 max-w-full"
-                style={`background: ${theme.primaryColor}06; transition-delay: calc(${index % 5} * 80ms);`}
+                class={`wedding-reveal reveal-card reveal-blur-card rounded-2xl border border-white/10 backdrop-blur-md overflow-hidden p-4 sm:p-5 max-w-full ${cardVariantClass}`}
+                style={isCustomTemplate ? `transition-delay: calc(${index % 5} * 80ms);` : `background: ${effectivePrimaryColor}06; transition-delay: calc(${index % 5} * 80ms);`}
               >
                 <div class="flex items-baseline justify-between gap-2 max-w-full">
                   <span class="text-sm font-semibold text-white wrap-anywhere min-w-0">{wish.sender_name}</span>
@@ -1642,9 +1774,18 @@ const hasBirthdayAge = birthdayAge.length > 0;
     <!-- Card Content (hidden until unboxed) -->
     <main
       id="card-content"
-      class="hidden min-h-dvh"
-      style={`--primary: ${theme.primaryColor}; --secondary: ${theme.secondaryColor}; background: linear-gradient(180deg, ${theme.backgroundColor}, ${theme.primaryColor}10); background-image: ${bgPattern}; background-size: ${bgPatternSize}; font-family: ${fontFamily};`}
+      data-template={activeTemplate.id}
+      class="hidden min-h-dvh relative"
+      style={`--primary: ${effectivePrimaryColor}; --secondary: ${effectiveSecondaryColor}; background: linear-gradient(180deg, ${effectiveBgColor}, ${effectivePrimaryColor}10); background-image: ${bgPattern}; background-size: ${bgPatternSize}; font-family: ${effectiveFontFamily};`}
     >
+      {hasTemplateBackdrop && (
+        <div
+          class="tpl-backdrop-fixed pointer-events-none"
+          aria-hidden="true"
+          style={templateBackdropStyle}
+        ></div>
+      )}
+
       <!-- Confetti Canvas -->
       <canvas id="confetti-canvas" class="pointer-events-none fixed inset-0 z-(--z-confetti)" style="width:100%;height:100%;"></canvas>
 
@@ -1654,8 +1795,11 @@ const hasBirthdayAge = birthdayAge.length > 0;
       <!-- Corner Ornaments -->
       <CornerOrnaments
         ornament={cornerOrnament}
-        primaryColor={theme.primaryColor}
-        secondaryColor={theme.secondaryColor}
+        primaryColor={effectivePrimaryColor}
+        secondaryColor={effectiveSecondaryColor}
+        sway={activeTemplate.swayOrnaments}
+        customCornerPrimaryUrl={activeTemplate.assets?.cornerPrimaryUrl}
+        customCornerSecondaryUrl={activeTemplate.assets?.cornerSecondaryUrl}
       />
 
       <!-- Audio Player (hidden, autoplay-compliant) -->
@@ -4056,7 +4200,7 @@ const hasBirthdayAge = birthdayAge.length > 0;
   });
 </script>
 
-<style define:vars={{ primary: theme.primaryColor, secondary: theme.secondaryColor }}>
+<style define:vars={{ primary: effectivePrimaryColor, secondary: effectiveSecondaryColor }}>
   :root {
     --primary: var(--primary);
     --secondary: var(--secondary);

@@ -74,6 +74,24 @@ export const CORNER_ORNAMENTS: CornerOrnamentOption[] = [
     label: 'Mandala Lace',
     desc: 'Motif renda roset mandala simetris beraksen mutiara',
   },
+  {
+    id: 'batik-floral',
+    emoji: '🌸',
+    label: 'Batik Floral',
+    desc: 'Sulur batik pesisiran & kelopak melati berlapis dua',
+  },
+  {
+    id: 'songket',
+    emoji: '🔶',
+    label: 'Songket Tenun',
+    desc: 'Tenun benang emas Minang & belah ketupat simetris',
+  },
+  {
+    id: 'arabesque',
+    emoji: '🕌',
+    label: 'Arabesque Kubah',
+    desc: 'Geometri bintang delapan & lengkung kubah Islami elegan',
+  },
 ];
 
 /**
@@ -289,27 +307,103 @@ export function getCornerOrnamentSvgContent(motif: string): string {
 
     case 'gunungan':
       return `
-        <!-- Traditional Gunungan / Kayon Meru Spire along 45-degree diagonal -->
-        <path d="M 4 4 L 14 0 C 26 12, 38 18, 54 32 C 68 44, 78 62, 82 82 C 62 78, 44 68, 32 54 C 18 38, 12 26, 0 14 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.8"/>
-        <!-- Central Meru Tree-of-Life Axis Ridge -->
-        <path d="M 6 6 Q 42 42, 88 88" stroke="url(#corner-grad)" stroke-width="2" stroke-linecap="round" fill="none"/>
-        <!-- Praba Radiance Flame Curls (Blumbangan / Lidah Api) -->
-        <path d="M 24 8 C 36 10, 46 22, 58 20 C 52 28, 44 32, 36 28 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.2"/>
-        <path d="M 8 24 C 10 36, 22 46, 20 58 C 28 52, 32 44, 28 36 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.2"/>
-        <path d="M 44 26 C 60 28, 74 42, 88 38 C 78 48, 68 54, 58 48 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
-        <path d="M 26 44 C 28 60, 42 74, 38 88 C 48 78, 54 68, 48 58 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
-        <!-- Gunungan Sacred Gate / Base Arc -->
-        <path d="M 0 68 Q 38 58, 68 0" stroke="url(#corner-grad)" stroke-width="1.4" stroke-dasharray="3 2" fill="none"/>
-        <path d="M 0 102 Q 62 92, 102 0" stroke="url(#corner-grad)" stroke-width="1.6" fill="none"/>
-        <!-- Crown Finial & Sacred Mustika Jewels -->
-        <circle cx="10" cy="10" r="3.5" fill="#f5c563"/>
-        <circle cx="10" cy="10" r="1.5" fill="#ffffff"/>
-        <circle cx="88" cy="88" r="3.2" fill="#f5c563"/>
-        <circle cx="58" cy="58" r="2.5" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="1"/>
-        <circle cx="102" cy="0" r="2.5" fill="#f5c563"/>
-        <circle cx="0" cy="102" r="2.5" fill="#f5c563"/>
-        <circle cx="48" cy="16" r="2" fill="#f5c563"/>
-        <circle cx="16" cy="48" r="2" fill="#f5c563"/>
+        <g class="elc-ornament-layer-primary">
+          <!-- Traditional Gunungan / Kayon Meru Spire along 45-degree diagonal -->
+          <path d="M 4 4 L 14 0 C 26 12, 38 18, 54 32 C 68 44, 78 62, 82 82 C 62 78, 44 68, 32 54 C 18 38, 12 26, 0 14 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.8"/>
+          <!-- Central Meru Tree-of-Life Axis Ridge -->
+          <path d="M 6 6 Q 42 42, 88 88" stroke="url(#corner-grad)" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <!-- Gunungan Sacred Gate / Base Arc -->
+          <path d="M 0 68 Q 38 58, 68 0" stroke="url(#corner-grad)" stroke-width="1.4" stroke-dasharray="3 2" fill="none"/>
+          <path d="M 0 102 Q 62 92, 102 0" stroke="url(#corner-grad)" stroke-width="1.6" fill="none"/>
+          <!-- Crown Finial -->
+          <circle cx="10" cy="10" r="3.5" fill="#f5c563"/>
+          <circle cx="10" cy="10" r="1.5" fill="#ffffff"/>
+          <circle cx="88" cy="88" r="3.2" fill="#f5c563"/>
+        </g>
+        <g class="elc-ornament-layer-secondary">
+          <!-- Praba Radiance Flame Curls (Blumbangan / Lidah Api) -->
+          <path d="M 24 8 C 36 10, 46 22, 58 20 C 52 28, 44 32, 36 28 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.2"/>
+          <path d="M 8 24 C 10 36, 22 46, 20 58 C 28 52, 32 44, 28 36 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.2"/>
+          <path d="M 44 26 C 60 28, 74 42, 88 38 C 78 48, 68 54, 58 48 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <path d="M 26 44 C 28 60, 42 74, 38 88 C 48 78, 54 68, 48 58 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <!-- Sacred Mustika Jewels -->
+          <circle cx="58" cy="58" r="2.5" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="1"/>
+          <circle cx="102" cy="0" r="2.5" fill="#f5c563"/>
+          <circle cx="0" cy="102" r="2.5" fill="#f5c563"/>
+          <circle cx="48" cy="16" r="2" fill="#f5c563"/>
+          <circle cx="16" cy="48" r="2" fill="#f5c563"/>
+        </g>
+      `;
+
+    case 'batik-floral':
+      return `
+        <g class="elc-ornament-layer-primary">
+          <!-- Pesisiran Batik Sulur Stems & Corner Lotus Core -->
+          <path d="M 0 0 C 28 10, 58 24, 96 18 C 106 16, 112 24, 102 32 C 92 38, 78 34, 80 24" stroke="url(#corner-grad)" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+          <path d="M 0 0 C 10 28, 24 58, 18 96 C 16 106, 24 112, 32 102 C 38 92, 34 78, 24 80" stroke="url(#corner-grad)" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+          <path d="M 6 6 C 24 6, 36 18, 34 34 C 18 36, 6 24, 6 6 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.5"/>
+          <path d="M 0 54 Q 40 46, 54 0" stroke="url(#corner-grad)" stroke-width="1.2" stroke-dasharray="2 3" fill="none"/>
+          <circle cx="16" cy="16" r="3.4" fill="#f5c563"/>
+          <circle cx="16" cy="16" r="1.4" fill="#ffffff"/>
+        </g>
+        <g class="elc-ornament-layer-secondary">
+          <!-- Layered Batik Petals & Cecek Dew Dots -->
+          <path d="M 38 14 C 54 12, 68 22, 74 36 C 60 36, 46 28, 38 14 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.2"/>
+          <path d="M 14 38 C 12 54, 22 68, 36 74 C 36 60, 28 46, 14 38 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.2"/>
+          <path d="M 46 46 C 58 40, 76 46, 82 62 C 66 66, 52 58, 46 46 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.2"/>
+          <path d="M 46 46 C 40 58, 46 76, 62 82 C 66 66, 58 52, 46 46 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.2"/>
+          <circle cx="48" cy="48" r="2.6" fill="#f5c563"/>
+          <circle cx="84" cy="40" r="2.1" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="0.9"/>
+          <circle cx="40" cy="84" r="2.1" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="0.9"/>
+          <circle cx="98" cy="18" r="2.2" fill="#f5c563"/>
+          <circle cx="18" cy="98" r="2.2" fill="#f5c563"/>
+        </g>
+      `;
+
+    case 'songket':
+      return `
+        <g class="elc-ornament-layer-primary">
+          <!-- Diagonal Minang Songket Gold Chevron & Belah Ketupat -->
+          <path d="M 0 108 L 108 0" stroke="url(#corner-grad)" stroke-width="2" fill="none"/>
+          <path d="M 0 74 L 74 0" stroke="url(#corner-grad)" stroke-width="1.5" fill="none"/>
+          <path d="M 0 40 L 40 0" stroke="url(#corner-grad)" stroke-width="1.4" fill="none"/>
+          <polygon points="0,0 30,0 44,44 0,30" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.5"/>
+          <polygon points="24,14 34,24 24,34 14,24" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <polygon points="54,42 66,54 54,66 42,54" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <line x1="0" y1="0" x2="86" y2="86" stroke="url(#corner-grad)" stroke-width="1.6"/>
+        </g>
+        <g class="elc-ornament-layer-secondary">
+          <!-- Woven Pucuk Rebung Spear Tips & Gigi Harimau Border -->
+          <polygon points="0,72 64,64 72,0 48,40 40,48" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.4"/>
+          <path d="M 0 96 L 8 88 L 16 96 L 24 88 L 32 96 L 40 88 L 48 96 L 56 88 L 64 96 L 72 88 L 80 96 L 88 88 L 96 96" stroke="url(#corner-grad)" stroke-width="1.1" fill="none"/>
+          <polygon points="82,72 92,82 82,92 72,82" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.2"/>
+          <circle cx="24" cy="24" r="2.2" fill="#f5c563"/>
+          <circle cx="54" cy="54" r="2.6" fill="#f5c563"/>
+          <circle cx="82" cy="82" r="2.4" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="0.9"/>
+        </g>
+      `;
+
+    case 'arabesque':
+      return `
+        <g class="elc-ornament-layer-primary">
+          <!-- Islamic Kubah Pointed Arch & 8-Pointed Rub el Hizb Star -->
+          <path d="M 4 108 C 4 58, 34 22, 108 4" stroke="url(#corner-grad)" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <path d="M 14 94 C 14 54, 40 28, 94 14" stroke="url(#corner-grad)" stroke-width="1.3" stroke-dasharray="3 2" fill="none"/>
+          <rect x="18" y="18" width="24" height="24" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <rect x="18" y="18" width="24" height="24" transform="rotate(45 30 30)" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <circle cx="30" cy="30" r="3.2" fill="#f5c563"/>
+        </g>
+        <g class="elc-ornament-layer-secondary">
+          <!-- Crescent Filigree & Corner Lattice -->
+          <path d="M 48 48 L 62 48 L 70 56 L 70 70 L 56 70 L 48 62 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.2"/>
+          <path d="M 0 42 A 42 42 0 0 1 42 0" stroke="url(#corner-grad)" stroke-width="1.4" fill="none"/>
+          <path d="M 0 74 A 74 74 0 0 1 74 0" stroke="url(#corner-grad)" stroke-width="1.1" stroke-dasharray="2 3" fill="none"/>
+          <circle cx="59" cy="59" r="2.8" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="1"/>
+          <circle cx="108" cy="4" r="2.5" fill="#f5c563"/>
+          <circle cx="4" cy="108" r="2.5" fill="#f5c563"/>
+          <circle cx="74" cy="24" r="2" fill="#f5c563"/>
+          <circle cx="24" cy="74" r="2" fill="#f5c563"/>
+        </g>
       `;
 
     case 'mandala':
