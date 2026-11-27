@@ -20,8 +20,8 @@ const {
   customCornerSecondaryUrl,
 } = Astro.props;
 
-const hasCustomCorners = Boolean(customCornerPrimaryUrl);
 const isEnabled = Boolean(ornament && ornament !== 'none');
+const hasCustomCorners = Boolean(isEnabled && customCornerPrimaryUrl);
 const svgContent = isEnabled && !hasCustomCorners ? getCornerOrnamentSvgContent(ornament) : '';
 const goldAccent = '#f5c563';
 const primaryAccent = primaryColor || goldAccent;

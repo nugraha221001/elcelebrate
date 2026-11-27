@@ -92,6 +92,60 @@ export const CORNER_ORNAMENTS: CornerOrnamentOption[] = [
     label: 'Arabesque Kubah',
     desc: 'Geometri bintang delapan & lengkung kubah Islami elegan',
   },
+  {
+    id: 'cathedral-lily',
+    emoji: '⚜️',
+    label: 'Cathedral Lily',
+    desc: 'Lengkung katedral gotik & bunga bakung sakral berlapis',
+  },
+  {
+    id: 'bali-padma',
+    emoji: '🪷',
+    label: 'Padma Bali',
+    desc: 'Ukiran patra & bunga teratai suci khas Puri Bali',
+  },
+  {
+    id: 'dharma-lotus',
+    emoji: '☸️',
+    label: 'Dharma Lotus',
+    desc: 'Kelopak teratai emas & simpul harmoni abadi',
+  },
+  {
+    id: 'ulos-gorga',
+    emoji: '🧣',
+    label: 'Ulos Gorga',
+    desc: 'Ukiran gorga Batak & tenun garis ulos tradisional',
+  },
+  {
+    id: 'shuangxi-lattice',
+    emoji: '🏮',
+    label: 'Shuangxi Lattice',
+    desc: 'Kisi geometri istana & bunga kemakmuran Tionghoa',
+  },
+  {
+    id: 'sutera-sengkang',
+    emoji: '✨',
+    label: 'Sutera Sengkang',
+    desc: 'Anyaman sutera Bugis & kuncup emas simetris',
+  },
+  {
+    id: 'dayak-talawang',
+    emoji: '🪶',
+    label: 'Dayak Talawang',
+    desc: 'Sulur ukiran enggang & perisai talawang Borneo',
+  },
+  {
+    id: 'sriwijaya-tanjung',
+    emoji: '🌟',
+    label: 'Sriwijaya Tanjung',
+    desc: 'Bunga tanjung Melayu & songket bintang Sriwijaya',
+  },
+  {
+    id: 'betawi-gigi-balang',
+    emoji: '🌴',
+    label: 'Gigi Balang Betawi',
+    desc: 'Ornamen gigi balang & kembang kelapa khas Betawi',
+  },
 ];
 
 /**
@@ -435,6 +489,211 @@ export function getCornerOrnamentSvgContent(motif: string): string {
         <circle cx="0" cy="105" r="3" fill="#f5c563"/>
         <circle cx="82" cy="32" r="2.2" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="0.8"/>
         <circle cx="32" cy="82" r="2.2" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="0.8"/>
+      `;
+
+    case 'cathedral-lily':
+      return `
+        <g class="elc-ornament-layer-primary">
+          <!-- Gothic Lancet Arch & Sacred Cross Filigree -->
+          <path d="M 4 110 C 4 56, 36 22, 110 4" stroke="url(#corner-grad)" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <path d="M 14 96 C 14 52, 40 28, 96 14" stroke="url(#corner-grad)" stroke-width="1.2" stroke-dasharray="3 2" fill="none"/>
+          <path d="M 8 8 L 58 58" stroke="url(#corner-grad)" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+          <path d="M 22 22 L 38 14 M 22 22 L 14 38" stroke="url(#corner-grad)" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+          <circle cx="18" cy="18" r="3.2" fill="#f5c563"/>
+          <circle cx="18" cy="18" r="1.4" fill="#ffffff"/>
+        </g>
+        <g class="elc-ornament-layer-secondary">
+          <!-- Layered Cathedral Lily Petals -->
+          <path d="M 32 32 C 42 20, 62 20, 74 34 C 60 40, 44 40, 32 32 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <path d="M 32 32 C 20 42, 20 62, 34 74 C 40 60, 40 44, 32 32 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <path d="M 44 44 C 58 40, 74 52, 76 76 C 52 74, 40 58, 44 44 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.4"/>
+          <circle cx="58" cy="58" r="3" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="1"/>
+          <circle cx="108" cy="4" r="2.4" fill="#f5c563"/>
+          <circle cx="4" cy="108" r="2.4" fill="#f5c563"/>
+          <circle cx="82" cy="24" r="2" fill="#f5c563"/>
+          <circle cx="24" cy="82" r="2" fill="#f5c563"/>
+        </g>
+      `;
+
+    case 'bali-padma':
+      return `
+        <g class="elc-ornament-layer-primary">
+          <!-- Carved Balinese Patra Crest & Puri Arch -->
+          <path d="M 0 98 C 12 64, 34 34, 98 0" stroke="url(#corner-grad)" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <path d="M 0 68 C 18 48, 48 18, 68 0" stroke="url(#corner-grad)" stroke-width="1.4" fill="none"/>
+          <path d="M 6 6 C 24 4, 36 16, 34 34 C 16 36, 4 24, 6 6 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.5"/>
+          <path d="M 8 8 Q 42 42, 78 78" stroke="url(#corner-grad)" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+          <circle cx="16" cy="16" r="3.2" fill="#f5c563"/>
+        </g>
+        <g class="elc-ornament-layer-secondary">
+          <!-- Sacred Padma Lotus & Patra Curls -->
+          <path d="M 38 14 C 54 10, 68 20, 72 34 C 58 34, 46 26, 38 14 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <path d="M 14 38 C 10 54, 20 68, 34 72 C 34 58, 26 46, 14 38 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <path d="M 46 46 C 62 36, 82 44, 88 64 C 66 68, 52 58, 46 46 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <path d="M 46 46 C 36 62, 44 82, 64 88 C 68 66, 58 52, 46 46 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <circle cx="52" cy="52" r="2.8" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="1"/>
+          <circle cx="78" cy="78" r="2.8" fill="#f5c563"/>
+          <circle cx="96" cy="8" r="2.2" fill="#f5c563"/>
+          <circle cx="8" cy="96" r="2.2" fill="#f5c563"/>
+        </g>
+      `;
+
+    case 'dharma-lotus':
+      return `
+        <g class="elc-ornament-layer-primary">
+          <!-- Concentric Dharma Halo & Endless Knot Spine -->
+          <path d="M 0 106 A 106 106 0 0 1 106 0" stroke="url(#corner-grad)" stroke-width="1.8" fill="none"/>
+          <path d="M 0 74 A 74 74 0 0 1 74 0" stroke="url(#corner-grad)" stroke-width="1.4" stroke-dasharray="3 2" fill="none"/>
+          <path d="M 0 42 A 42 42 0 0 1 42 0" stroke="url(#corner-grad)" stroke-width="1.5" fill="none"/>
+          <rect x="14" y="14" width="18" height="18" rx="4" transform="rotate(45 23 23)" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <circle cx="23" cy="23" r="3" fill="#f5c563"/>
+        </g>
+        <g class="elc-ornament-layer-secondary">
+          <!-- Eightfold Sacred Lotus Petals -->
+          <path d="M 36 36 C 54 24, 74 30, 82 48 C 62 52, 46 46, 36 36 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <path d="M 36 36 C 24 54, 30 74, 48 82 C 52 62, 46 46, 36 36 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <path d="M 46 46 C 64 46, 80 60, 82 82 C 60 80, 46 64, 46 46 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.4"/>
+          <circle cx="62" cy="62" r="2.8" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="1"/>
+          <circle cx="106" cy="0" r="2.5" fill="#f5c563"/>
+          <circle cx="0" cy="106" r="2.5" fill="#f5c563"/>
+          <circle cx="74" cy="18" r="2" fill="#f5c563"/>
+          <circle cx="18" cy="74" r="2" fill="#f5c563"/>
+        </g>
+      `;
+
+    case 'ulos-gorga':
+      return `
+        <g class="elc-ornament-layer-primary">
+          <!-- Batak Gorga Spiral & Ulos Diagonal Loom Band -->
+          <path d="M 0 108 L 108 0" stroke="url(#corner-grad)" stroke-width="2" fill="none"/>
+          <path d="M 0 84 L 84 0" stroke="url(#corner-grad)" stroke-width="1.3" stroke-dasharray="3 2" fill="none"/>
+          <path d="M 0 46 L 46 0" stroke="url(#corner-grad)" stroke-width="1.5" fill="none"/>
+          <path d="M 6 6 C 24 8, 34 18, 32 32 C 18 34, 8 24, 6 6 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.5"/>
+          <line x1="0" y1="0" x2="88" y2="88" stroke="url(#corner-grad)" stroke-width="1.7"/>
+          <circle cx="18" cy="18" r="3" fill="#f5c563"/>
+        </g>
+        <g class="elc-ornament-layer-secondary">
+          <!-- Gorga S-Volutes & Lozenges -->
+          <path d="M 38 14 C 54 12, 66 24, 58 36 C 52 44, 42 36, 46 28" stroke="url(#corner-grad)" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+          <path d="M 14 38 C 12 54, 24 66, 36 58 C 44 52, 36 42, 28 46" stroke="url(#corner-grad)" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+          <polygon points="56,44 68,56 56,68 44,56" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.4"/>
+          <polygon points="78,68 88,78 78,88 68,78" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <circle cx="56" cy="56" r="2.6" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="0.9"/>
+          <circle cx="104" cy="4" r="2.4" fill="#f5c563"/>
+          <circle cx="4" cy="104" r="2.4" fill="#f5c563"/>
+        </g>
+      `;
+
+    case 'shuangxi-lattice':
+      return `
+        <g class="elc-ornament-layer-primary">
+          <!-- Imperial Chinese Stepped Fretwork Frame -->
+          <path d="M 8 108 V 18 H 30 V 8 H 108" stroke="url(#corner-grad)" stroke-width="2" stroke-linecap="square" fill="none"/>
+          <path d="M 18 96 V 30 H 8 V 8" stroke="url(#corner-grad)" stroke-width="1.4" stroke-linecap="square" fill="none"/>
+          <path d="M 28 84 V 44 H 44 V 28 H 84" stroke="url(#corner-grad)" stroke-width="1.4" stroke-linecap="square" fill="none"/>
+          <rect x="14" y="14" width="16" height="16" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.4"/>
+          <circle cx="22" cy="22" r="2.8" fill="#f5c563"/>
+        </g>
+        <g class="elc-ornament-layer-secondary">
+          <!-- Auspicious Cloud Medallion & Peony Studs -->
+          <circle cx="56" cy="56" r="14" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.4"/>
+          <circle cx="56" cy="56" r="7" fill="none" stroke="url(#corner-grad)" stroke-width="1.1"/>
+          <path d="M 56 40 V 72 M 40 56 H 72" stroke="url(#corner-grad)" stroke-width="1.1"/>
+          <circle cx="56" cy="56" r="2.8" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="0.9"/>
+          <circle cx="108" cy="8" r="2.6" fill="#f5c563"/>
+          <circle cx="8" cy="108" r="2.6" fill="#f5c563"/>
+          <circle cx="84" cy="28" r="2.2" fill="#f5c563"/>
+          <circle cx="28" cy="84" r="2.2" fill="#f5c563"/>
+        </g>
+      `;
+
+    case 'sutera-sengkang':
+      return `
+        <g class="elc-ornament-layer-primary">
+          <!-- Bugis Sengkang Silk Diagonal Grid & Golden Crest -->
+          <path d="M 6 106 L 106 6" stroke="url(#corner-grad)" stroke-width="1.8" fill="none"/>
+          <path d="M 6 72 L 72 6" stroke="url(#corner-grad)" stroke-width="1.3" stroke-dasharray="4 2" fill="none"/>
+          <path d="M 6 38 L 38 6" stroke="url(#corner-grad)" stroke-width="1.4" fill="none"/>
+          <polygon points="18,8 28,18 18,28 8,18" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.4"/>
+          <polygon points="44,34 56,46 44,58 32,46" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.4"/>
+          <circle cx="18" cy="18" r="2.4" fill="#f5c563"/>
+        </g>
+        <g class="elc-ornament-layer-secondary">
+          <!-- Silk Floral Buds & Woven Thread Nodes -->
+          <path d="M 28 8 C 44 8, 56 16, 62 28 C 48 28, 36 20, 28 8 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.2"/>
+          <path d="M 8 28 C 8 44, 16 56, 28 62 C 28 48, 20 36, 8 28 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.2"/>
+          <polygon points="68,56 80,68 68,80 56,68" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <circle cx="44" cy="46" r="2.6" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="0.9"/>
+          <circle cx="68" cy="68" r="2.6" fill="#f5c563"/>
+          <circle cx="106" cy="6" r="2.4" fill="#f5c563"/>
+          <circle cx="6" cy="106" r="2.4" fill="#f5c563"/>
+        </g>
+      `;
+
+    case 'dayak-talawang':
+      return `
+        <g class="elc-ornament-layer-primary">
+          <!-- Borneo Talawang Shield Crest & Hornbill Axis -->
+          <path d="M 4 4 L 22 4 C 36 16, 48 28, 62 46 L 46 62 C 28 48, 16 36, 4 22 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.7"/>
+          <path d="M 8 8 L 86 86" stroke="url(#corner-grad)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <path d="M 0 74 Q 44 60, 74 0" stroke="url(#corner-grad)" stroke-width="1.4" stroke-dasharray="3 2" fill="none"/>
+          <circle cx="16" cy="16" r="3" fill="#f5c563"/>
+        </g>
+        <g class="elc-ornament-layer-secondary">
+          <!-- Dayak Aso Tendril Spirals & Enggang Plumes -->
+          <path d="M 28 6 C 48 6, 68 14, 84 26 C 94 34, 88 46, 76 40 C 66 34, 70 22, 80 24" stroke="url(#corner-grad)" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+          <path d="M 6 28 C 6 48, 14 68, 26 84 C 34 94, 46 88, 40 76 C 34 66, 22 70, 24 80" stroke="url(#corner-grad)" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+          <polygon points="64,52 76,64 64,76 52,64" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <circle cx="64" cy="64" r="2.6" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="1"/>
+          <circle cx="88" cy="88" r="2.8" fill="#f5c563"/>
+          <circle cx="96" cy="14" r="2.2" fill="#f5c563"/>
+          <circle cx="14" cy="96" r="2.2" fill="#f5c563"/>
+        </g>
+      `;
+
+    case 'sriwijaya-tanjung':
+      return `
+        <g class="elc-ornament-layer-primary">
+          <!-- Sriwijaya Songket Arch & Bunga Tanjung Star -->
+          <path d="M 0 104 C 14 58, 58 14, 104 0" stroke="url(#corner-grad)" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+          <path d="M 0 70 L 70 0" stroke="url(#corner-grad)" stroke-width="1.4" stroke-dasharray="3 2" fill="none"/>
+          <path d="M 24 10 L 28 20 L 38 24 L 28 28 L 24 38 L 20 28 L 10 24 L 20 20 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.4"/>
+          <circle cx="24" cy="24" r="2.8" fill="#f5c563"/>
+        </g>
+        <g class="elc-ornament-layer-secondary">
+          <!-- Layered Tanjung Petals & Melayu Border Studs -->
+          <path d="M 52 40 L 57 51 L 68 56 L 57 61 L 52 72 L 47 61 L 36 56 L 47 51 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.4"/>
+          <path d="M 40 16 C 56 14, 68 22, 74 34 C 60 34, 48 26, 40 16 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.2"/>
+          <path d="M 16 40 C 14 56, 22 68, 34 74 C 34 60, 26 48, 16 40 Z" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.2"/>
+          <circle cx="52" cy="56" r="2.8" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="1"/>
+          <circle cx="80" cy="76" r="2.6" fill="#f5c563"/>
+          <circle cx="104" cy="0" r="2.4" fill="#f5c563"/>
+          <circle cx="0" cy="104" r="2.4" fill="#f5c563"/>
+        </g>
+      `;
+
+    case 'betawi-gigi-balang':
+      return `
+        <g class="elc-ornament-layer-primary">
+          <!-- Betawi Gigi Balang Sawtooth Framing -->
+          <path d="M 4 106 L 14 96 L 4 86 L 14 76 L 4 66 L 14 56 L 4 46 L 14 36 L 4 26 L 14 14 L 26 4 L 36 14 L 46 4 L 56 14 L 66 4 L 76 14 L 86 4 L 96 14 L 106 4" stroke="url(#corner-grad)" stroke-width="1.7" stroke-linejoin="round" fill="none"/>
+          <path d="M 22 92 C 22 52, 52 22, 92 22" stroke="url(#corner-grad)" stroke-width="1.5" fill="none"/>
+          <circle cx="18" cy="18" r="3" fill="#f5c563"/>
+        </g>
+        <g class="elc-ornament-layer-secondary">
+          <!-- Kembang Kelapa Radiating Sprays -->
+          <line x1="48" y1="48" x2="72" y2="28" stroke="url(#corner-grad)" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="48" y1="48" x2="78" y2="48" stroke="url(#corner-grad)" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="48" y1="48" x2="74" y2="74" stroke="url(#corner-grad)" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="48" y1="48" x2="48" y2="78" stroke="url(#corner-grad)" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="48" y1="48" x2="28" y2="72" stroke="url(#corner-grad)" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="48" cy="48" r="4" fill="url(#corner-fill)" stroke="url(#corner-grad)" stroke-width="1.3"/>
+          <circle cx="72" cy="28" r="2.2" fill="#f5c563"/>
+          <circle cx="78" cy="48" r="2.2" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="0.8"/>
+          <circle cx="74" cy="74" r="2.6" fill="#f5c563"/>
+          <circle cx="48" cy="78" r="2.2" fill="#ffffff" stroke="url(#corner-grad)" stroke-width="0.8"/>
+          <circle cx="28" cy="72" r="2.2" fill="#f5c563"/>
+        </g>
       `;
 
     default:

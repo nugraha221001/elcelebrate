@@ -1301,6 +1301,20 @@ input[type="datetime-local"] {
   }
 }
 
+@keyframes elcKenBurns {
+  0% {
+    transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale3d(1.06, 1.06, 1) translate3d(-1%, -1%, 0);
+  }
+}
+
+.elc-ken-burns {
+  animation: elcKenBurns 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
 .elc-corner-sway {
   animation: elcCornerSway 6s ease-in-out infinite;
   transform-origin: 0% 0%;
@@ -1434,9 +1448,85 @@ input[type="datetime-local"] {
   --tpl-card-ring: rgba(240, 194, 123, 0.16);
 }
 
+[data-template="sakral-katedral-ivory"] {
+  --tpl-accent: #e6d5b8;
+  --tpl-frame-border: rgba(230, 213, 184, 0.76);
+  --tpl-card-bg: rgba(20, 38, 66, 0.84);
+  --tpl-card-border: rgba(230, 213, 184, 0.36);
+  --tpl-card-ring: rgba(230, 213, 184, 0.16);
+}
+
+[data-template="puri-padma-bali"] {
+  --tpl-accent: #e3b963;
+  --tpl-frame-border: rgba(227, 185, 99, 0.78);
+  --tpl-card-bg: rgba(54, 35, 19, 0.84);
+  --tpl-card-border: rgba(227, 185, 99, 0.38);
+  --tpl-card-ring: rgba(227, 185, 99, 0.16);
+}
+
+[data-template="teratai-dharma-gold"] {
+  --tpl-accent: #f0d494;
+  --tpl-frame-border: rgba(240, 212, 148, 0.78);
+  --tpl-card-bg: rgba(52, 37, 18, 0.84);
+  --tpl-card-border: rgba(240, 212, 148, 0.38);
+  --tpl-card-ring: rgba(240, 212, 148, 0.16);
+}
+
+[data-template="ulos-batak-maroon"] {
+  --tpl-accent: #e6c27a;
+  --tpl-frame-border: rgba(230, 194, 122, 0.76);
+  --tpl-card-bg: rgba(64, 13, 19, 0.84);
+  --tpl-card-border: rgba(230, 194, 122, 0.36);
+  --tpl-card-ring: rgba(230, 194, 122, 0.16);
+}
+
+[data-template="sangjit-imperial-red"] {
+  --tpl-accent: #f3cf7a;
+  --tpl-frame-border: rgba(243, 207, 122, 0.82);
+  --tpl-card-bg: rgba(82, 12, 18, 0.86);
+  --tpl-card-border: rgba(243, 207, 122, 0.42);
+  --tpl-card-ring: rgba(243, 207, 122, 0.18);
+}
+
+[data-template="sutera-bugis-emas"] {
+  --tpl-accent: #f0ca75;
+  --tpl-frame-border: rgba(240, 202, 117, 0.78);
+  --tpl-card-bg: rgba(12, 54, 43, 0.82);
+  --tpl-card-border: rgba(240, 202, 117, 0.38);
+  --tpl-card-ring: rgba(240, 202, 117, 0.16);
+}
+
+[data-template="dayak-enggang-borneo"] {
+  --tpl-accent: #eab863;
+  --tpl-frame-border: rgba(234, 184, 99, 0.78);
+  --tpl-card-bg: rgba(36, 22, 16, 0.86);
+  --tpl-card-border: rgba(234, 184, 99, 0.4);
+  --tpl-card-ring: rgba(234, 184, 99, 0.16);
+}
+
+[data-template="melayu-sriwijaya-emas"] {
+  --tpl-accent: #f2cb74;
+  --tpl-frame-border: rgba(242, 203, 116, 0.78);
+  --tpl-card-bg: rgba(54, 16, 44, 0.84);
+  --tpl-card-border: rgba(242, 203, 116, 0.38);
+  --tpl-card-ring: rgba(242, 203, 116, 0.16);
+}
+
+[data-template="betawi-kembang-kelapa"] {
+  --tpl-accent: #f2c96b;
+  --tpl-frame-border: rgba(242, 201, 107, 0.76);
+  --tpl-card-bg: rgba(16, 58, 43, 0.82);
+  --tpl-card-border: rgba(242, 201, 107, 0.36);
+  --tpl-card-ring: rgba(242, 201, 107, 0.16);
+}
+
 .tpl-card-arch-maroon-veil,
 .tpl-card-parchment-rose,
-.tpl-card-emerald-frosted {
+.tpl-card-emerald-frosted,
+.tpl-card-cathedral-navy-glass,
+.tpl-card-temple-stone-gold,
+.tpl-card-imperial-crimson-gold,
+.tpl-card-borneo-ebony-gold {
   background-color: var(--tpl-card-bg, rgba(24, 21, 34, 0.78)) !important;
   background-image: none !important;
   backdrop-filter: blur(12px);
@@ -1447,7 +1537,16 @@ input[type="datetime-local"] {
 }
 
 /* Mobile 60fps guarantee: never animate filter: blur(...) on scroll reveals for Nusantara presets */
-[data-template]:not([data-template="atelier-velvet"]) .wedding-reveal.reveal-blur-card {
+[data-template]:not([data-template="atelier-velvet"]) .wedding-reveal.reveal-blur-card,
+[data-template="sakral-katedral-ivory"] .wedding-reveal.reveal-blur-card,
+[data-template="puri-padma-bali"] .wedding-reveal.reveal-blur-card,
+[data-template="teratai-dharma-gold"] .wedding-reveal.reveal-blur-card,
+[data-template="ulos-batak-maroon"] .wedding-reveal.reveal-blur-card,
+[data-template="sangjit-imperial-red"] .wedding-reveal.reveal-blur-card,
+[data-template="sutera-bugis-emas"] .wedding-reveal.reveal-blur-card,
+[data-template="dayak-enggang-borneo"] .wedding-reveal.reveal-blur-card,
+[data-template="melayu-sriwijaya-emas"] .wedding-reveal.reveal-blur-card,
+[data-template="betawi-kembang-kelapa"] .wedding-reveal.reveal-blur-card {
   filter: none !important;
   will-change: opacity, transform;
   transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
@@ -1464,6 +1563,7 @@ input[type="datetime-local"] {
   .elc-wave-layer-3,
   .elc-medallion-pulse,
   .elc-vinyl-spin,
+  .elc-ken-burns,
   .corner-ornament,
   .music-disc .disc-inner {
     animation: none !important;

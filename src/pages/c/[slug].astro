@@ -18,6 +18,8 @@ import {
   getTemplateBackdropSvgDataUri,
   renderTemplateDividerHtml,
   getTemplateReadableHeadingColor,
+  getTemplateCardVariantClass,
+  shouldUseCustomTemplateCorners,
 } from '../../lib/wedding-templates';
 
 export const prerender = false;
@@ -176,6 +178,10 @@ const cornerOrnament = demoTemplateParam
       ? 'diamond-frame'
       : ((theme as any).cornerOrnament || (isWedding ? activeTemplate.defaults.cornerOrnament : 'none')));
 
+const useCustomTemplateCorners = shouldUseCustomTemplateCorners(activeTemplate, cornerOrnament);
+const resolvedCustomCornerPrimaryUrl = useCustomTemplateCorners ? activeTemplate.assets?.cornerPrimaryUrl : undefined;
+const resolvedCustomCornerSecondaryUrl = useCustomTemplateCorners ? activeTemplate.assets?.cornerSecondaryUrl : undefined;
+
 const headingPrimaryColor = isCustomTemplate
   ? getTemplateReadableHeadingColor(effectivePrimaryColor, effectiveSecondaryColor)
   : effectivePrimaryColor;
@@ -207,15 +213,7 @@ const frameClass = !isCustomTemplate
         ? 'tpl-frame-medallion'
         : '';
 
-const cardVariantClass = !isCustomTemplate
-  ? ''
-  : activeTemplate.cardVariant === 'arch-maroon-veil'
-    ? 'tpl-card-arch-maroon-veil'
-    : activeTemplate.cardVariant === 'parchment-rose'
-      ? 'tpl-card-parchment-rose'
-      : activeTemplate.cardVariant === 'emerald-frosted'
-        ? 'tpl-card-emerald-frosted'
-        : '';
+const cardVariantClass = isCustomTemplate ? getTemplateCardVariantClass(activeTemplate.cardVariant) : '';
 
 const indonesianDateFormatter = new Intl.DateTimeFormat('id-ID', {
   weekday: 'long',
@@ -547,7 +545,7 @@ const hasBirthdayAge = birthdayAge.length > 0;
               id="cover-hero-img"
               src={resolveMediaUrl(typedCard.media_urls[0])}
               alt="Mempelai"
-              class="hero-couple-photo h-full w-full object-cover will-change-transform"
+              class={`hero-couple-photo ${isCustomTemplate && activeTemplate.heroDrift ? 'elc-ken-burns ' : ''}h-full w-full object-cover will-change-transform`}
             />
             <div class="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
           </div>
@@ -640,8 +638,8 @@ const hasBirthdayAge = birthdayAge.length > 0;
         primaryColor={effectivePrimaryColor}
         secondaryColor={effectiveSecondaryColor}
         sway={activeTemplate.swayOrnaments}
-        customCornerPrimaryUrl={activeTemplate.assets?.cornerPrimaryUrl}
-        customCornerSecondaryUrl={activeTemplate.assets?.cornerSecondaryUrl}
+        customCornerPrimaryUrl={resolvedCustomCornerPrimaryUrl}
+        customCornerSecondaryUrl={resolvedCustomCornerSecondaryUrl}
       />
 
       <!-- ── Dynamic Vinyl Music Widget ── -->
@@ -1798,8 +1796,8 @@ const hasBirthdayAge = birthdayAge.length > 0;
         primaryColor={effectivePrimaryColor}
         secondaryColor={effectiveSecondaryColor}
         sway={activeTemplate.swayOrnaments}
-        customCornerPrimaryUrl={activeTemplate.assets?.cornerPrimaryUrl}
-        customCornerSecondaryUrl={activeTemplate.assets?.cornerSecondaryUrl}
+        customCornerPrimaryUrl={resolvedCustomCornerPrimaryUrl}
+        customCornerSecondaryUrl={resolvedCustomCornerSecondaryUrl}
       />
 
       <!-- Audio Player (hidden, autoplay-compliant) -->

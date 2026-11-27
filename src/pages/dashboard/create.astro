@@ -29,6 +29,13 @@ const isAdmin = isVip;
 const editId = Astro.url.searchParams.get('edit');
 const isEdit = Boolean(editId);
 
+const templateCounts = {
+  all: WEDDING_TEMPLATE_LIST.length,
+  adat: WEDDING_TEMPLATE_LIST.filter((t) => t.category === 'adat').length,
+  religi: WEDDING_TEMPLATE_LIST.filter((t) => t.category === 'religi').length,
+  modern: WEDDING_TEMPLATE_LIST.filter((t) => t.category === 'modern').length,
+};
+
 const CORE_SWATCHES = [
   { hex: '#f5c563', name: 'Champagne Gold' },
   { hex: '#d4af37', name: 'Classic Gold' },
@@ -140,10 +147,48 @@ const EXTENDED_SWATCHES = [
             <div id="nusantara-template-panel" class="rounded-2xl border border-[#f5c563]/20 bg-surface-900/60 p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <label class="block text-sm font-semibold text-surface-200">🏛️ Preset Nusantara</label>
-                <span class="text-xs text-[#f5c563] bg-[#f5c563]/10 border border-[#f5c563]/25 px-2.5 py-0.5 rounded-full font-medium shrink-0">6 Tema Budaya</span>
+                <span class="text-xs text-[#f5c563] bg-[#f5c563]/10 border border-[#f5c563]/25 px-2.5 py-0.5 rounded-full font-medium shrink-0">{templateCounts.all} Tema Budaya</span>
               </div>
               <p class="text-xs text-surface-400">Pilih gaya undangan kurasi budaya Indonesia, lalu bebas sesuaikan warna, font, dan ornamen di bawah:</p>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="nusantara-template-grid">
+              <div class="flex flex-wrap items-center gap-2" id="nusantara-template-filters" role="tablist" aria-label="Filter kategori template">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  data-template-filter="all"
+                  class="template-filter-btn rounded-full border border-[#f5c563] bg-[#f5c563] px-3 py-1 text-xs font-semibold text-[#0f0d15] transition-all cursor-pointer"
+                >
+                  Semua ({templateCounts.all})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-template-filter="adat"
+                  class="template-filter-btn rounded-full border border-white/10 bg-surface-800/70 px-3 py-1 text-xs font-medium text-surface-300 hover:border-white/25 hover:text-white transition-all cursor-pointer"
+                >
+                  Adat ({templateCounts.adat})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-template-filter="religi"
+                  class="template-filter-btn rounded-full border border-white/10 bg-surface-800/70 px-3 py-1 text-xs font-medium text-surface-300 hover:border-white/25 hover:text-white transition-all cursor-pointer"
+                >
+                  Religi ({templateCounts.religi})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-template-filter="modern"
+                  class="template-filter-btn rounded-full border border-white/10 bg-surface-800/70 px-3 py-1 text-xs font-medium text-surface-300 hover:border-white/25 hover:text-white transition-all cursor-pointer"
+                >
+                  Modern ({templateCounts.modern})
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto pr-1" id="nusantara-template-grid">
                 {WEDDING_TEMPLATE_LIST.map((tpl) => {
                   const isDefault = tpl.id === 'atelier-velvet';
                   return (
@@ -156,6 +201,7 @@ const EXTENDED_SWATCHES = [
                           : 'bg-surface-800/60 border-white/10 text-surface-400 hover:border-white/20 hover:text-surface-200',
                       ]}
                       data-template-id={tpl.id}
+                      data-template-category={tpl.category}
                     >
                       <span class:list={[
                         'template-active-check absolute top-2.5 right-2.5 h-4 w-4 items-center justify-center rounded-full bg-[#f5c563] text-[10px] font-bold text-[#0f0d15] shadow-sm shadow-[#f5c563]/50',
@@ -761,7 +807,7 @@ const EXTENDED_SWATCHES = [
             <div id="corner-ornaments-container">
               <label class="mb-2 block text-sm font-medium text-surface-200">Ornamen Sudut</label>
               <p class="mb-3 text-xs text-surface-500">Motif budaya nusantara & aksen mewah membingkai keempat sudut kartu</p>
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="corner-ornaments-grid">
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1" id="corner-ornaments-grid">
                 {CORNER_ORNAMENTS.map((co) => {
                   const isDefault = co.id === 'none';
                   return (
@@ -2262,12 +2308,14 @@ const EXTENDED_SWATCHES = [
   import { startSynth, stopSynth, isPlayingSynth } from '../../lib/synth-audio';
   import { compressImage, uploadToR2 } from '../../lib/image-compress';
   import { CATEGORY_DEFAULTS, RECOMMENDED_TRACKS, AUDIO_TRACKS, LEGACY_TRACK_MAP } from '../../lib/audio-tracks';
-  import { getCornerOrnamentSvgContent } from '../../lib/corner-ornaments';
+  import { CORNER_ORNAMENTS, getCornerOrnamentSvgContent } from '../../lib/corner-ornaments';
   import {
     getWeddingTemplate,
     getTemplateBackdropSvgDataUri,
     renderTemplateDividerHtml,
     getTemplateReadableHeadingColor,
+    getTemplateCardVariantClass,
+    shouldUseCustomTemplateCorners,
   } from '../../lib/wedding-templates';
   import { CATEGORY_UNBOXING_OPTIONS, resolveUnboxingStyle, type CardCategory, type WeddingTemplateId } from '../../lib/types';
   import { formatParentLabel, formatAccountHolder, buildGoogleCalendarUrl } from '../../lib/wedding-formatters';
@@ -3425,6 +3473,33 @@ const EXTENDED_SWATCHES = [
       if (secondaryInput) secondaryInput.value = state.themeConfig.secondaryColor;
       syncThemeSelectorActiveStates();
       updateLivePreview();
+    });
+  });
+
+  const ACTIVE_FILTER_CLASSES = ['border-[#f5c563]', 'bg-[#f5c563]', 'text-[#0f0d15]', 'font-semibold'];
+  const INACTIVE_FILTER_CLASSES = ['border-white/10', 'bg-surface-800/70', 'text-surface-300', 'font-medium', 'hover:border-white/25', 'hover:text-white'];
+
+  document.querySelectorAll('[data-template-filter]').forEach((filterBtn) => {
+    filterBtn.addEventListener('click', () => {
+      const selectedFilter = (filterBtn as HTMLElement).dataset.templateFilter || 'all';
+      document.querySelectorAll('[data-template-filter]').forEach((btn) => {
+        const isCurrent = btn === filterBtn;
+        btn.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+        if (isCurrent) {
+          btn.classList.remove(...INACTIVE_FILTER_CLASSES);
+          btn.classList.add(...ACTIVE_FILTER_CLASSES);
+        } else {
+          btn.classList.remove(...ACTIVE_FILTER_CLASSES);
+          btn.classList.add(...INACTIVE_FILTER_CLASSES);
+        }
+      });
+
+      document.querySelectorAll('[data-template-id]').forEach((cardBtn) => {
+        const el = cardBtn as HTMLElement;
+        const cardCategory = el.dataset.templateCategory || 'modern';
+        const visible = selectedFilter === 'all' || cardCategory === selectedFilter;
+        el.classList.toggle('hidden', !visible);
+      });
     });
   });
 
@@ -5521,22 +5596,9 @@ const EXTENDED_SWATCHES = [
     'aurora-mist': '🌌 Aurora Mist',
   };
 
-  const cornerSummaryMap: Record<string, string> = {
-    none: 'None',
-    botanical: '🌿 Botanical Leafy',
-    keraton: '🏛️ Keraton Floral',
-    melati: '🤍 Ronce Melati',
-    pucukrebung: '🎋 Pucuk Rebung',
-    artdeco: '⚜️ Art Deco Gatsby',
-    baroque: '👑 Baroque Flourish',
-    'diamond-frame': '💎 Diamond Frame',
-    celestial: '🌙 Celestial Starburst',
-    gunungan: '🏔️ Gunungan Wayang',
-    mandala: '🏵️ Mandala Lace',
-    'batik-floral': '🌸 Batik Floral',
-    songket: '🔶 Songket Tenun',
-    arabesque: '🕌 Arabesque Kubah',
-  };
+  const cornerSummaryMap: Record<string, string> = Object.fromEntries(
+    CORNER_ORNAMENTS.map((co) => [co.id, co.id === 'none' ? 'Tanpa Ornamen' : `${co.emoji} ${co.label}`])
+  );
 
   const flagIndoBadge = '<span class="inline-flex items-center gap-1.5"><svg class="inline-block h-3.5 w-4.5 rounded-xs shrink-0 align-middle" viewBox="0 0 24 16" fill="none"><path d="M0 0h24v8H0z" fill="#e11d48"/><path d="M0 8h24v8H0z" fill="#ffffff"/><rect width="24" height="16" rx="2" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/></svg><span>Hari Kemerdekaan RI</span></span>';
   const lotusWaisakBadge = '<span class="inline-flex items-center gap-1.5"><svg class="inline-block h-3.5 w-3.5 shrink-0 align-middle" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="8" fill="#f59e0b" fill-opacity="0.2"/><path d="M12 19 C6.5 19 3 14 4.5 10.5 C7 11.5 9.5 14.5 12 19 Z" fill="#f472b6"/><path d="M12 19 C17.5 19 21 14 19.5 10.5 C17 11.5 14.5 14.5 12 19 Z" fill="#f472b6"/><path d="M12 19 C8 17 6.5 11 8 7.5 C10 10.5 11 14.5 12 19 Z" fill="#f43f5e"/><path d="M12 19 C16 17 17.5 11 16 7.5 C14 10.5 13 14.5 12 19 Z" fill="#f43f5e"/><path d="M12 3.5 C10 7.5 9.5 13.5 12 19 C14.5 13.5 14 7.5 12 3.5 Z" fill="#fb7185"/><circle cx="12" cy="14" r="1.5" fill="#fef08a"/></svg><span>Hari Raya Waisak</span></span>';
@@ -6028,15 +6090,7 @@ const EXTENDED_SWATCHES = [
             ? 'h-20 w-20 tpl-frame-medallion elc-medallion-pulse shadow-lg'
             : 'h-20 w-20 rounded-full border-2 shadow-lg ring-2 ring-amber-300/30';
 
-    const cardVariantClass = !isCustomTemplate
-      ? ''
-      : activeTemplate.cardVariant === 'arch-maroon-veil'
-        ? 'tpl-card-arch-maroon-veil'
-        : activeTemplate.cardVariant === 'parchment-rose'
-          ? 'tpl-card-parchment-rose'
-          : activeTemplate.cardVariant === 'emerald-frosted'
-            ? 'tpl-card-emerald-frosted'
-            : '';
+    const cardVariantClass = isCustomTemplate ? getTemplateCardVariantClass(activeTemplate.cardVariant) : '';
 
     const sectionDividerHtml = isCustomTemplate
       ? renderTemplateDividerHtml(activeTemplate.dividerStyle, primaryColor, secondaryColor, true)
@@ -7727,11 +7781,30 @@ const EXTENDED_SWATCHES = [
     `.trim();
   }
 
+  function buildCustomCornerFrameHtml(primaryUrl: string, secondaryUrl?: string, sway: boolean = false): string {
+    const corners = [
+      { posClass: 'top-1.5 left-1.5', mirrorTransform: '' },
+      { posClass: 'top-1.5 right-1.5', mirrorTransform: 'transform: scaleX(-1);' },
+      { posClass: 'bottom-1.5 left-1.5', mirrorTransform: 'transform: scaleY(-1);' },
+      { posClass: 'bottom-1.5 right-1.5', mirrorTransform: 'transform: scale(-1, -1);' },
+    ];
+    return corners.map((c) => `
+      <div class="absolute ${c.posClass} w-10 h-10 sm:w-14 sm:h-14 pointer-events-none overflow-hidden" style="${c.mirrorTransform}" aria-hidden="true">
+        <img src="${primaryUrl}" alt="" class="${sway ? 'elc-corner-sway ' : ''}pointer-events-none select-none w-full h-full object-contain" />
+        ${secondaryUrl ? `<img src="${secondaryUrl}" alt="" class="${sway ? 'elc-corner-sway-alt ' : ''}pointer-events-none select-none absolute inset-0 w-full h-full object-contain opacity-90" />` : ''}
+      </div>
+    `).join('');
+  }
+
   function updatePreviewCornerFrames() {
     const activeMotif = state.themeConfig.cornerOrnament || (state.category === 'wedding' ? 'botanical' : 'none');
-    const cornerHtml = activeMotif !== 'none'
-      ? buildCornerFrameHtml(activeMotif, state.themeConfig.primaryColor, state.themeConfig.secondaryColor)
-      : '';
+    const activeTemplate = getWeddingTemplate(state.themeConfig.templateId);
+    const useCustomCorners = shouldUseCustomTemplateCorners(activeTemplate, activeMotif);
+    const cornerHtml = activeMotif === 'none'
+      ? ''
+      : (useCustomCorners && activeTemplate.assets?.cornerPrimaryUrl
+          ? buildCustomCornerFrameHtml(activeTemplate.assets.cornerPrimaryUrl, activeTemplate.assets.cornerSecondaryUrl, activeTemplate.swayOrnaments)
+          : buildCornerFrameHtml(activeMotif, state.themeConfig.primaryColor, state.themeConfig.secondaryColor));
 
     const frames = [
       document.getElementById('preview-corner-frame'),
@@ -7739,7 +7812,6 @@ const EXTENDED_SWATCHES = [
       document.getElementById('step5-preview-corner-frame'),
     ];
 
-    const activeTemplate = getWeddingTemplate(state.themeConfig.templateId);
     frames.forEach((frame) => {
       if (!frame) return;
       (frame as HTMLElement).dataset.sway = activeTemplate.swayOrnaments ? 'true' : 'false';

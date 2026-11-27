@@ -30,7 +30,16 @@ export type WeddingTemplateId =
   | 'melati-rose-garden'
   | 'sunda-siger-ivory'
   | 'kubah-zamrud-islami'
-  | 'minang-songket-emas';
+  | 'minang-songket-emas'
+  | 'sakral-katedral-ivory'
+  | 'puri-padma-bali'
+  | 'teratai-dharma-gold'
+  | 'ulos-batak-maroon'
+  | 'sangjit-imperial-red'
+  | 'sutera-bugis-emas'
+  | 'dayak-enggang-borneo'
+  | 'melayu-sriwijaya-emas'
+  | 'betawi-kembang-kelapa';
 
 export type CornerOrnamentType =
   | 'none'
@@ -46,7 +55,16 @@ export type CornerOrnamentType =
   | 'mandala'
   | 'batik-floral'
   | 'songket'
-  | 'arabesque';
+  | 'arabesque'
+  | 'cathedral-lily'
+  | 'bali-padma'
+  | 'dharma-lotus'
+  | 'ulos-gorga'
+  | 'shuangxi-lattice'
+  | 'sutera-sengkang'
+  | 'dayak-talawang'
+  | 'sriwijaya-tanjung'
+  | 'betawi-gigi-balang';
 
 /** Wedding-specific structured data stored inside ThemeConfig.weddingData */
 export interface WeddingEventDetail {
